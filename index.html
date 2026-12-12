@@ -1129,8 +1129,8 @@
       <button type="button" class="menu-item" id="switchToFurnitureMenuItem" data-i18n="家具からポケモン診断に切り替え">家具からポケモン診断に切り替え</button>
       <button type="button" class="menu-item" id="switchToFacilityMenuItem" data-i18n="施設診断に切り替え" hidden>施設診断に切り替え</button>
       <button type="button" class="menu-item" id="switchToKariMenuItem" data-i18n="仮住まいシミュレータに切り替え">仮住まいシミュレータに切り替え</button>
-      <!-- ぽこあレシピチェッカー(同じ場所の recipe.html。2026年12月12日に追加)。レシピ名の翻訳がないため、日本語のときだけ出す(data-only-ja) -->
-      <a class="menu-item" id="recipeMenuItem" href="recipe.html" data-only-ja>ぽこあレシピチェッカー</a>
+      <!-- ぽこあレシピチェッカー(同じ場所の recipe.html。2026年12月12日に追加)。日本語と英語にだけ対応しているので、日本語・英語のときだけ出す(applyStaticText の recipeMenuItem) -->
+      <a class="menu-item" id="recipeMenuItem" href="recipe.html" data-i18n="ぽこあレシピチェッカー">ぽこあレシピチェッカー</a>
       <button type="button" class="menu-item" id="aboutMenuItem" data-i18n="このツールについて">このツールについて</button>
       <button type="button" class="menu-item" id="howMenuItem" data-i18n="使い方">使い方</button>
       <button type="button" class="menu-item" id="newsMenuItem" data-i18n="お知らせ">お知らせ</button>
@@ -3814,6 +3814,9 @@
     });
     document.querySelectorAll(".colon").forEach(el => { el.textContent = colon(); });
     document.querySelectorAll("[data-only-ja]").forEach(el => { el.hidden = currentLang !== "ja"; });
+    // ⋮メニューの「ぽこあレシピチェッカー」は、日本語・英語のときだけ出す(recipe.html が日本語と英語にだけ対応しているため。2026年12月12日)
+    const recipeMenuItemEl = document.getElementById("recipeMenuItem");
+    if (recipeMenuItemEl) recipeMenuItemEl.hidden = !(currentLang === "ja" || currentLang === "en");
     // 名前を並べるときの区切り(日本語・中国語は「、」、英語・韓国語は「, 」)
     document.querySelectorAll(".name-sep").forEach(el => { el.textContent = (currentLang === "en" || currentLang === "ko") ? ", " : "、"; });
     updateAllFoldBtns();

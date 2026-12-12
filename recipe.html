@@ -9,7 +9,9 @@
      取得状況(済・未)は、このブラウザの localStorage(ローカルストレージ。ブラウザの中に小さなデータを保存する仕組み)の
      "pokopiaRecipe" に、表示の設定(並び順・表示する種類・絞り込み)は "pokopiaRecipeView" に保存する。外部には送らない。
      広告(Google AdSense)は、index.html と同じコードを、</head> のすぐ上に入れている。
-     いまは日本語だけのページ(レシピ名の翻訳がないため)。index.html の⋮メニューの入口も、日本語のときだけ出している。 -->
+     日本語と英語に対応している(2026年12月12日に英語を追加。ほかの言語には対応しない、という私の指示)。
+     英語のレシピ名は recipe_data.js の en(もとは ぽこあマスタデータ.xlsx の「言語(レシピ)」シート)。画面の文言は、下の script の T に入っている。
+     index.html の⋮メニューの入口は、日本語と英語のときだけ出している。 -->
 <meta name="description" content="ぽこあのレシピの取得状況を、チェックして管理できるツールです。">
 <link rel="apple-touch-icon" href="画像保管庫/home-icon.png">
 <link rel="icon" type="image/png" href="画像保管庫/home-icon.png">
@@ -81,6 +83,10 @@
     font-size:12.5px; font-weight:700; color:var(--text); cursor:pointer; text-decoration:none;
   }
   .menu-dropdown .menu-item:active{ background:var(--surface-alt); }
+  /* 言語の切りかえ(⋮メニューの「日本語」「English」。いまの言語に ✓ を付ける) */
+  .menu-dropdown .lang-opt[data-lang="ja"]{ border-top:1px solid var(--border); }
+  .menu-dropdown .lang-opt[aria-current="true"]{ color:var(--primary-strong); }
+  .menu-dropdown .lang-opt[aria-current="true"]::after{ content:" ✓"; }
   .menu-dropdown .menu-item.danger{ color:var(--danger); border-top:1px solid var(--border); }
 
   main{ max-width:720px; margin:0 auto; padding-bottom:80px; }
@@ -263,29 +269,31 @@
 <header class="top">
   <div class="mark"><img src="画像保管庫/home-icon.png" alt="" onerror="this.parentNode.textContent='🏕️'"></div>
   <div>
-    <div class="title">ぽこあレシピチェッカー</div>
-    <div class="sub">レシピの取得状況を、チェックして管理</div>
+    <div class="title" data-t="title">ぽこあレシピチェッカー</div>
+    <div class="sub" data-t="sub">レシピの取得状況を、チェックして管理</div>
   </div>
   <div class="header-menu-wrap">
-    <button type="button" class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="メニュー">⋮</button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" data-t-aria="menu" aria-label="メニュー">⋮</button>
     <div class="menu-dropdown" id="menuDropdown" hidden>
-      <a class="menu-item" href="index.html">ぽこあ施設診断にもどる</a>
-      <button type="button" class="menu-item" id="exportMenuItem">「未」のレシピをテキストで出力</button>
-      <button type="button" class="menu-item danger" id="resetMenuItem">取得状況をすべてリセット</button>
+      <a class="menu-item" href="index.html" data-t="back">ぽこあ施設診断にもどる</a>
+      <button type="button" class="menu-item" id="exportMenuItem" data-t="exportMenu">「未」のレシピをテキストで出力</button>
+      <button type="button" class="menu-item lang-opt" data-lang="ja">日本語</button>
+      <button type="button" class="menu-item lang-opt" data-lang="en">English</button>
+      <button type="button" class="menu-item danger" id="resetMenuItem" data-t="resetMenu">取得状況をすべてリセット</button>
     </div>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <h1>レシピの取得状況</h1>
-    <p>レシピ名を押すと「済」と「未」が切り替わります。取得状況は、このブラウザに自動で保存されます。</p>
+    <h1 data-t="heroH">レシピの取得状況</h1>
+    <p data-t="heroP">レシピ名を押すと「済」と「未」が切り替わります。取得状況は、このブラウザに自動で保存されます。</p>
   </section>
 
   <!-- 進み具合(全体と、種類ごと) -->
-  <section class="card" aria-label="進み具合">
+  <section class="card" data-t-aria="progress" aria-label="進み具合">
     <div class="total-row">
-      <span class="total-label">取得済み</span>
+      <span class="total-label" data-t="totalLabel">取得済み</span>
       <span class="total-num" id="totalDone">0</span>
       <span class="total-den" id="totalAll">/ 0</span>
       <span class="total-pct" id="totalPct">0%</span>
@@ -295,53 +303,53 @@
   </section>
 
   <!-- 並び順・表示する種類・絞り込み・検索 -->
-  <section class="card" aria-label="表示の設定">
+  <section class="card" data-t-aria="settings" aria-label="表示の設定">
     <div class="ctrl-row">
-      <span class="ctrl-label">並び順</span>
+      <span class="ctrl-label" data-t="sortLabel">並び順</span>
       <div class="segmented" id="sortSeg">
-        <button type="button" data-v="kind">種類順</button>
-        <button type="button" data-v="kana">五十音順</button>
+        <button type="button" data-v="kind" data-t="sortKind">種類順</button>
+        <button type="button" data-v="kana" data-t="sortName">五十音順</button>
       </div>
     </div>
     <div class="ctrl-row">
-      <span class="ctrl-label">表示</span>
+      <span class="ctrl-label" data-t="showLabel">表示</span>
       <div class="toggles" id="groupToggles"></div>
     </div>
     <div class="ctrl-row">
-      <span class="ctrl-label">絞り込み</span>
+      <span class="ctrl-label" data-t="filterLabel">絞り込み</span>
       <div class="segmented" id="filterSeg">
-        <button type="button" data-v="all">すべて</button>
-        <button type="button" data-v="todo">未だけ</button>
-        <button type="button" data-v="done">済だけ</button>
+        <button type="button" data-v="all" data-t="filterAll">すべて</button>
+        <button type="button" data-v="todo" data-t="filterTodo">未だけ</button>
+        <button type="button" data-v="done" data-t="filterDone">済だけ</button>
       </div>
     </div>
     <div class="ctrl-row">
-      <span class="ctrl-label">検索</span>
+      <span class="ctrl-label" data-t="searchLabel">検索</span>
       <div class="search-wrap">
-        <input type="search" id="searchInput" placeholder="レシピ名で探す" autocomplete="off">
-        <button type="button" class="search-clear" id="searchClear" aria-label="検索をクリア" hidden>✕</button>
+        <input type="search" id="searchInput" data-t-ph="searchPh" placeholder="レシピ名で探す" autocomplete="off">
+        <button type="button" class="search-clear" id="searchClear" data-t-aria="searchClear" aria-label="検索をクリア" hidden>✕</button>
       </div>
     </div>
     <div class="cta-row">
-      <button type="button" class="primary" id="exportBtn">📝 「未」のレシピをテキストで出力</button>
+      <button type="button" class="primary" id="exportBtn" data-t="exportBtn">📝 「未」のレシピをテキストで出力</button>
     </div>
   </section>
 
   <div id="groups"></div>
 </main>
 
-<footer class="site-footer"><a href="privacy.html">プライバシーポリシー</a></footer>
+<footer class="site-footer"><a href="privacy.html" data-t="privacy">プライバシーポリシー</a></footer>
 
 <!-- テキスト出力の小窓 -->
 <div class="overlay" id="exportOverlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
-    <button type="button" class="dialog-close" data-close aria-label="閉じる">✕</button>
-    <h2 id="exportTitle">「未」のレシピ一覧</h2>
+    <button type="button" class="dialog-close" data-close data-t-aria="close" aria-label="閉じる">✕</button>
+    <h2 id="exportTitle" data-t="exportTitle">「未」のレシピ一覧</h2>
     <p class="hint" id="exportNote"></p>
     <textarea id="exportText" readonly></textarea>
     <div class="cta-row">
-      <button type="button" class="primary" id="copyBtn">コピーする</button>
-      <button type="button" class="ghost" id="saveTxtBtn">テキストファイルで保存</button>
+      <button type="button" class="primary" id="copyBtn" data-t="copy">コピーする</button>
+      <button type="button" class="ghost" id="saveTxtBtn" data-t="saveTxt">テキストファイルで保存</button>
     </div>
   </div>
 </div>
@@ -352,19 +360,87 @@
     <h2 id="confirmTitle"></h2>
     <p id="confirmText"></p>
     <div class="cta-row">
-      <button type="button" class="ghost" data-close>やめる</button>
+      <button type="button" class="ghost" data-close data-t="cancel">やめる</button>
       <button type="button" class="primary" id="confirmOk">はい</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo" hidden>元に戻す</button></div>
-<button type="button" class="to-top" id="toTop" aria-label="ページの先頭へ" hidden>↑</button>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo" hidden data-t="undo">元に戻す</button></div>
+<button type="button" class="to-top" id="toTop" data-t-aria="toTop" aria-label="ページの先頭へ" hidden>↑</button>
 
 <script src="recipe_data.js"></script>
 <script>
 (function(){
   "use strict";
+
+  // ===== 言語(日本語・英語。2026年12月12日に英語を追加) =====
+  // 言語は、①アドレスの ?lang=ja / ?lang=en、②ブラウザに保存した設定(index.html と共通の "pokopiaLang")、
+  // ③ブラウザの言語、の順に決める。"pokopiaLang" が ja 以外(en・ko・zhHans・zhHant)のときは、英語で出す。
+  // ⋮メニューの「日本語」「English」で切りかえると、"pokopiaLang" も書きかわる(ぽこあ施設診断の言語も、同じに切りかわる)。
+  // このページの画面の文言は、lang.js ではなく、下の T(日本語と英語の表)に入っている。
+  const T = {
+    ja: {
+      title: "ぽこあレシピチェッカー", sub: "レシピの取得状況を、チェックして管理", menu: "メニュー",
+      back: "ぽこあ施設診断にもどる", exportMenu: "「未」のレシピをテキストで出力", resetMenu: "取得状況をすべてリセット",
+      heroH: "レシピの取得状況", heroP: "レシピ名を押すと「済」と「未」が切り替わります。取得状況は、このブラウザに自動で保存されます。",
+      progress: "進み具合", settings: "表示の設定", totalLabel: "取得済み",
+      sortLabel: "並び順", sortKind: "種類順", sortName: "五十音順", showLabel: "表示",
+      filterLabel: "絞り込み", filterAll: "すべて", filterTodo: "未だけ", filterDone: "済だけ",
+      searchLabel: "検索", searchPh: "レシピ名で探す", searchClear: "検索をクリア",
+      exportBtn: "📝 「未」のレシピをテキストで出力", privacy: "プライバシーポリシー",
+      exportTitle: "「未」のレシピ一覧", close: "閉じる", copy: "コピーする", saveTxt: "テキストファイルで保存",
+      cancel: "やめる", undo: "元に戻す", toTop: "ページの先頭へ",
+      markDone: "済", markTodo: "未", groupCount: "済 {c} / {n}", allDone: "全て済にする",
+      empty: "あてはまるレシピはありません。", noGroups: "「表示」で、見たい種類をオンにしてください。",
+      allDoneQ: "「{g}」を全て済にしますか？", allDoneText: "「{g}」の「未」のレシピ {n}件を、すべて「済」にします。", allDoneOk: "全て済にする",
+      allDoneToast: "「{g}」を全て済にしました",
+      resetQ: "取得状況をすべてリセットしますか？", resetText: "すべてのレシピ（無印・ブクブク・ドキドキ）が「未」に戻ります。", resetOk: "リセットする",
+      resetToast: "リセットしました", nothingDone: "「済」のレシピはありません",
+      exportNeedShow: "「表示」で、出力したい種類をオンにしてください", exportNote: "「表示」をオンにしている種類（{list}）の「未」のレシピを出力します。",
+      expHead: "ぽこあ 未取得レシピ一覧（{date}）", expSort: "並び順：{s}", expGroup: "■{g}（未 {n}件）", expNone: "（すべて取得済み）", expTotal: "合計 {n}件",
+      expFile: "未取得レシピ_{d}.txt", copied: "コピーしました", copyFail: "コピーできませんでした。文字を選んでコピーしてください",
+      listSep: "・"
+    },
+    en: {
+      title: "Pokopia Recipe Checker", sub: "Check off the recipes you've collected", menu: "Menu",
+      back: "Back to Pokopia Facility Finder", exportMenu: "Export missing recipes as text", resetMenu: "Reset all progress",
+      heroH: "Recipe progress", heroP: "Tap a recipe to mark it as collected or not. Your progress is saved automatically in this browser.",
+      progress: "Progress", settings: "Display settings", totalLabel: "Collected",
+      sortLabel: "Sort", sortKind: "By type", sortName: "A–Z", showLabel: "Show",
+      filterLabel: "Filter", filterAll: "All", filterTodo: "Missing", filterDone: "Collected",
+      searchLabel: "Search", searchPh: "Search recipes", searchClear: "Clear search",
+      exportBtn: "📝 Export missing recipes as text", privacy: "Privacy Policy",
+      exportTitle: "Missing recipes", close: "Close", copy: "Copy", saveTxt: "Save as text file",
+      cancel: "Cancel", undo: "Undo", toTop: "Back to top",
+      markDone: "✓", markTodo: "", groupCount: "{c} / {n} collected", allDone: "Mark all collected",
+      empty: "No matching recipes.", noGroups: "Turn on at least one category under “Show”.",
+      allDoneQ: "Mark all {g} recipes as collected?", allDoneText: "{n} missing {g} recipes will be marked as collected.", allDoneOk: "Mark all",
+      allDoneToast: "All {g} recipes marked as collected",
+      resetQ: "Reset all progress?", resetText: "All recipes (Base, Bubbly, Dazzling) will be marked as not collected.", resetOk: "Reset",
+      resetToast: "Progress reset", nothingDone: "No recipes are marked as collected",
+      exportNeedShow: "Turn on a category under “Show” to export it", exportNote: "Exports the missing recipes in the categories you're showing ({list}).",
+      expHead: "Pokopia missing recipes ({date})", expSort: "Sort: {s}", expGroup: "■{g} ({n} missing)", expNone: "(All collected)", expTotal: "Total: {n}",
+      expFile: "missing_recipes_{d}.txt", copied: "Copied", copyFail: "Couldn't copy. Please select the text and copy it.",
+      listSep: ", "
+    }
+  };
+  // 種類の表示名(データの中では、いつも日本語の「無印」「ブクブク」「ドキドキ」で区別する)
+  const GROUP_LABEL = { ja: { "無印": "無印", "ブクブク": "ブクブク", "ドキドキ": "ドキドキ" }, en: { "無印": "Base", "ブクブク": "Bubbly", "ドキドキ": "Dazzling" } };
+  const LANG_KEY = "pokopiaLang";
+  function detectLang(){
+    try { const q = new URLSearchParams(location.search).get("lang"); if (q === "ja" || q === "en") return q; } catch (e) {}
+    try { const s = localStorage.getItem(LANG_KEY); if (s) return s === "ja" ? "ja" : "en"; } catch (e) {}
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "ja"];
+    return String(list[0] || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
+  }
+  let lang = detectLang();
+  const t = (k, vars) => {
+    let s = (T[lang] && k in T[lang]) ? T[lang][k] : T.ja[k];
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, x) => (x in vars ? vars[x] : m));
+    return s;
+  };
+  const gLabel = g => GROUP_LABEL[lang][g] || g;
 
   // ===== 準備 =====
   const GROUPS = ["無印", "ブクブク", "ドキドキ"];   // 画面に出す種類の順番
@@ -384,16 +460,21 @@
     if (/[一-鿿]/.test(s)) console.warn("[レシピ] 読みが登録されていない漢字があります(recipe_data.js の RECIPE_YOMI に足してください): " + name);
     return toHira(s);
   }
-  const collator = new Intl.Collator("ja");
+  const collJa = new Intl.Collator("ja");
+  const collEn = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
   // レシピの一覧を作る。保存の目印(key)は「種類|レシピ名」(レシピ名は、全角・半角をそろえたもの)。同じ種類に同じ名前があるときは、2つ目から「#2」を付ける
+  // 英語の名前(en)は、画面に出すときと、英語の画面の並べ替え・検索にだけ使う(保存の目印は、言語に関係なく日本語の名前)
   const seen = new Map();
   const recipes = (typeof RECIPES !== "undefined" ? RECIPES : []).map(r => {
     const base = r.g + "|" + nfkc(r.name);   // 全角・半角のちがい(（ と ( など)は、同じレシピとして扱う
     const n = (seen.get(base) || 0) + 1;
     seen.set(base, n);
-    return { g: r.g, no: r.no, name: r.name, key: n > 1 ? base + "#" + n : base, yomi: yomiOf(r.name), search: normSearch(r.name) };
+    return { g: r.g, no: r.no, name: r.name, en: r.en || "", key: n > 1 ? base + "#" + n : base, yomi: yomiOf(r.name), search: normSearch(r.name) + "\n" + normSearch(r.en || "") };
   });
+  const missingEn = recipes.filter(r => !r.en).length;
+  if (missingEn) console.warn("[レシピ] 英語の名前がないレシピが " + missingEn + " 件あります(英語の画面では日本語のまま出ます)");
+  const dispName = r => (lang === "en" && r.en) ? r.en : r.name;
   const byGroup = {};
   GROUPS.forEach(g => { byGroup[g] = recipes.filter(r => r.g === g); });
 
@@ -415,10 +496,13 @@
   const $ = id => document.getElementById(id);
   const groupsEl = $("groups");
 
+  // 並び順："kind" は種類順(No.順)、"kana" は名前順(日本語の画面では五十音順、英語の画面では A–Z 順)
   function sortedList(g){
     const list = byGroup[g].slice();
-    if (view.sort === "kana") list.sort((a, b) => collator.compare(a.yomi, b.yomi) || a.no - b.no);
-    else list.sort((a, b) => a.no - b.no);
+    if (view.sort === "kana") {
+      if (lang === "en") list.sort((a, b) => collEn.compare(dispName(a), dispName(b)) || a.no - b.no);
+      else list.sort((a, b) => collJa.compare(a.yomi, b.yomi) || a.no - b.no);
+    } else list.sort((a, b) => a.no - b.no);
     return list;
   }
   function visibleList(g){
@@ -436,26 +520,26 @@
   function itemHtml(r){
     const isDone = done.has(r.key);
     return '<button type="button" class="rc-item' + (isDone ? " done" : "") + '" data-k="' + esc(r.key) + '" aria-pressed="' + isDone + '">' +
-      '<span class="rc-mark">' + (isDone ? "済" : "未") + '</span>' +
-      '<span class="rc-name">' + esc(r.name) + '</span>' +
+      '<span class="rc-mark">' + esc(isDone ? t("markDone") : t("markTodo")) + '</span>' +
+      '<span class="rc-name">' + esc(dispName(r)) + '</span>' +
       '</button>';   // No.(Excelの並び順を保つための番号)は、画面には出さない(2026年12月12日に、私の指示で消した)
   }
 
-  // 一覧を作り直す(並び順・表示・絞り込み・検索を変えたとき)
+  // 一覧を作り直す(並び順・表示・絞り込み・検索・言語を変えたとき)
   function renderList(){
-    if (!view.show.length) { groupsEl.innerHTML = '<p class="no-groups">「表示」で、見たい種類をオンにしてください。</p>'; return; }
+    if (!view.show.length) { groupsEl.innerHTML = '<p class="no-groups">' + esc(t("noGroups")) + '</p>'; return; }
     groupsEl.innerHTML = view.show.map(g => {
       const list = visibleList(g);
       return '<section class="group" data-g="' + esc(g) + '">' +
         '<div class="group-head">' +
           '<div class="group-head-row">' +
-            '<h2><span class="dot"></span>' + esc(g) + '</h2>' +
+            '<h2><span class="dot"></span>' + esc(gLabel(g)) + '</h2>' +
             '<span class="group-count" data-count></span>' +
-            '<button type="button" class="all-done-btn" data-alldone="' + esc(g) + '">全て済にする</button>' +
+            '<button type="button" class="all-done-btn" data-alldone="' + esc(g) + '">' + esc(t("allDone")) + '</button>' +
           '</div>' +
           '<div class="bar thin"><i data-bar></i></div>' +
         '</div>' +
-        '<div class="rc-list">' + (list.length ? list.map(itemHtml).join("") : '<p class="empty">あてはまるレシピはありません。</p>') + '</div>' +
+        '<div class="rc-list">' + (list.length ? list.map(itemHtml).join("") : '<p class="empty">' + esc(t("empty")) + '</p>') + '</div>' +
       '</section>';
     }).join("");
     renderCounts();
@@ -467,7 +551,7 @@
     $("groupStats").innerHTML = GROUPS.map(g => {
       const n = byGroup[g].length, c = countDone(g);
       all += n; d += c;
-      return '<div class="gs" data-g="' + esc(g) + '"><div class="gs-name"><span class="dot"></span>' + esc(g) + '</div>' +
+      return '<div class="gs" data-g="' + esc(g) + '"><div class="gs-name"><span class="dot"></span>' + esc(gLabel(g)) + '</div>' +
         '<div class="gs-num"><b>' + c + '</b> / ' + n + '</div><div class="bar thin"><i style="width:' + pct(c, n) + '%"></i></div></div>';
     }).join("");
     $("totalDone").textContent = d;
@@ -476,7 +560,7 @@
     $("totalBar").style.width = pct(d, all) + "%";
     groupsEl.querySelectorAll(".group").forEach(sec => {
       const g = sec.getAttribute("data-g"), n = byGroup[g].length, c = countDone(g);
-      sec.querySelector("[data-count]").textContent = "済 " + c + " / " + n;
+      sec.querySelector("[data-count]").textContent = t("groupCount", { c: c, n: n });
       sec.querySelector("[data-bar]").style.width = pct(c, n) + "%";
       sec.querySelector("[data-alldone]").disabled = c === n;
     });
@@ -486,8 +570,23 @@
     $("sortSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === view.sort));
     $("filterSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === view.filter));
     $("groupToggles").innerHTML = GROUPS.map(g =>
-      '<button type="button" class="toggle" data-g="' + esc(g) + '" aria-pressed="' + view.show.includes(g) + '"><span class="tg-box"></span>' + esc(g) + '</button>'
+      '<button type="button" class="toggle" data-g="' + esc(g) + '" aria-pressed="' + view.show.includes(g) + '"><span class="tg-box"></span>' + esc(gLabel(g)) + '</button>'
     ).join("");
+  }
+
+  // HTML に直接書いてある文字(data-t など)を、いまの言語に置きかえる
+  function applyText(){
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.getAttribute("data-t")); });
+    document.querySelectorAll("[data-t-aria]").forEach(el => { el.setAttribute("aria-label", t(el.getAttribute("data-t-aria"))); });
+    document.querySelectorAll("[data-t-ph]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-t-ph"))); });
+    document.querySelectorAll(".lang-opt").forEach(b => { b.setAttribute("aria-current", b.dataset.lang === lang ? "true" : "false"); });
+  }
+  function setLang(code){
+    lang = code === "ja" ? "ja" : "en";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    applyText(); renderControls(); renderList();
   }
 
   // ===== 知らせ(元に戻す) =====
@@ -539,7 +638,7 @@
       saveStatus();
       item.classList.toggle("done", nowDone);
       item.setAttribute("aria-pressed", nowDone);
-      item.querySelector(".rc-mark").textContent = nowDone ? "済" : "未";
+      item.querySelector(".rc-mark").textContent = nowDone ? t("markDone") : t("markTodo");
       renderCounts();
       return;
     }
@@ -548,10 +647,10 @@
       const g = allBtn.getAttribute("data-alldone");
       const rest = byGroup[g].filter(r => !done.has(r.key));
       if (!rest.length) return;
-      askConfirm("「" + g + "」を全て済にしますか？", "「" + g + "」の「未」のレシピ " + rest.length + "件を、すべて「済」にします。", "全て済にする", false, () => {
+      askConfirm(t("allDoneQ", { g: gLabel(g) }), t("allDoneText", { g: gLabel(g), n: rest.length }), t("allDoneOk"), false, () => {
         rest.forEach(r => done.add(r.key));
         saveStatus(); renderList();
-        showToast("「" + g + "」を全て済にしました", () => {
+        showToast(t("allDoneToast", { g: gLabel(g) }), () => {
           rest.forEach(r => done.delete(r.key));
           saveStatus(); renderList();
         });
@@ -590,23 +689,23 @@
     return d.getFullYear() + sep + p(d.getMonth() + 1) + sep + p(d.getDate());
   }
   function buildExportText(){
-    const lines = ["ぽこあ 未取得レシピ一覧（" + today("/") + "）", "並び順：" + (view.sort === "kana" ? "五十音順" : "種類順"), ""];
+    const lines = [t("expHead", { date: today("/") }), t("expSort", { s: view.sort === "kana" ? t("sortName") : t("sortKind") }), ""];
     let total = 0;
     view.show.forEach(g => {
       const list = sortedList(g).filter(r => !done.has(r.key));
       total += list.length;
-      lines.push("■" + g + "（未 " + list.length + "件）");
-      if (list.length) list.forEach(r => lines.push("・" + r.name));
-      else lines.push("（すべて取得済み）");
+      lines.push(t("expGroup", { g: gLabel(g), n: list.length }));
+      if (list.length) list.forEach(r => lines.push("・" + dispName(r)));
+      else lines.push(t("expNone"));
       lines.push("");
     });
-    lines.push("合計 " + total + "件");
+    lines.push(t("expTotal", { n: total }));
     return lines.join("\n");
   }
   function openExport(){
     closeMenu();
-    if (!view.show.length) { showToast("「表示」で、出力したい種類をオンにしてください"); return; }
-    $("exportNote").textContent = "「表示」をオンにしている種類（" + view.show.join("・") + "）の「未」のレシピを出力します。";
+    if (!view.show.length) { showToast(t("exportNeedShow")); return; }
+    $("exportNote").textContent = t("exportNote", { list: view.show.map(gLabel).join(t("listSep")) });
     $("exportText").value = buildExportText();
     $("exportOverlay").hidden = false;
   }
@@ -615,7 +714,7 @@
   $("copyBtn").addEventListener("click", () => {
     const ta = $("exportText"), text = ta.value;
     const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} return ok; };
-    const done_ = ok => showToast(ok ? "コピーしました" : "コピーできませんでした。文字を選んでコピーしてください");
+    const done_ = ok => showToast(ok ? t("copied") : t("copyFail"));
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done_(true), () => done_(fallback()));
     else done_(fallback());
   });
@@ -623,7 +722,7 @@
     const blob = new Blob(["﻿" + $("exportText").value.replace(/\n/g, "\r\n")], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "未取得レシピ_" + today("") + ".txt";
+    a.download = t("expFile", { d: today("") });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
@@ -639,13 +738,14 @@
   });
   document.addEventListener("click", e => { if (!menuDropdown.hidden && !menuDropdown.contains(e.target) && e.target !== menuBtn) closeMenu(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeOverlays(); } });
+  menuDropdown.querySelectorAll(".lang-opt").forEach(b => b.addEventListener("click", () => { closeMenu(); setLang(b.dataset.lang); }));
   $("resetMenuItem").addEventListener("click", () => {
     closeMenu();
-    if (!done.size) { showToast("「済」のレシピはありません"); return; }
-    askConfirm("取得状況をすべてリセットしますか？", "すべてのレシピ（無印・ブクブク・ドキドキ）が「未」に戻ります。", "リセットする", true, () => {
+    if (!done.size) { showToast(t("nothingDone")); return; }
+    askConfirm(t("resetQ"), t("resetText"), t("resetOk"), true, () => {
       const before = new Set(done);
       done = new Set(); saveStatus(); renderList();
-      showToast("リセットしました", () => { done = before; saveStatus(); renderList(); });
+      showToast(t("resetToast"), () => { done = before; saveStatus(); renderList(); });
     });
   });
 
@@ -655,6 +755,7 @@
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
   if (!recipes.length) console.warn("[レシピ] recipe_data.js が読み込めませんでした");
+  applyText();
   renderControls();
   renderList();
 })();

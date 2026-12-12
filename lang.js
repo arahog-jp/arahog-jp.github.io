@@ -194,6 +194,7 @@ const LANG = {
     {"ja": "ぽこあレシピチェッカーの、レシピの取得状況(済・未)", "en": "Your recipe progress in Pokopia Recipe Checker (collected or not)", "ko": "포코피아 레시피 체커의 레시피 획득 상황(완료 · 미완료)", "zhHans": "Pokopia 配方检查器中的配方获取情况（已获得、未获得）", "zhHant": "Pokopia 配方檢查器中的配方取得狀況（已取得、未取得）"},
     {"ja": "ぽこあレシピチェッカーの表示の設定(並び順・表示する種類・絞り込み)", "en": "Your display settings in Pokopia Recipe Checker (sort order, categories shown, and filter)", "ko": "포코피아 레시피 체커의 표시 설정(정렬 순서 · 표시할 종류 · 필터)", "zhHans": "Pokopia 配方检查器中的显示设置（排序方式、显示的种类、筛选）", "zhHant": "Pokopia 配方檢查器中的顯示設定（排序方式、顯示的種類、篩選）"},
     {"ja": "改定日", "en": "Last revised", "ko": "개정일", "zhHans": "修订日期", "zhHant": "修訂日期"},
+    {"ja": "ぽこあレシピチェッカー", "en": "Pokopia Recipe Checker", "ko": "포코피아 레시피 체커", "zhHans": "Pokopia 配方检查器", "zhHant": "Pokopia 配方檢查器"},
     {"ja": "ちらかす", "en": "Litter", "ko": "어지르기", "zhHans": "乱撒", "zhHant": "亂撒"},
     {"ja": "しわける", "en": "Gather", "ko": "분류", "zhHans": "分类", "zhHant": "分類"},
     {"ja": "最高", "en": "Awesome", "ko": "최고", "zhHans": "完美", "zhHant": "完美"},

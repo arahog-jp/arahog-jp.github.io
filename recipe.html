@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ぽこあレシピチェッカー</title>
+<!-- ぽこあ施設診断(index.html)の「⋮」メニューから開く、レシピの取得状況を管理するページ(2026年12月12日に追加)。
+     レシピの一覧は、同じ場所の recipe_data.js(もとは「その他のリスト\未取得レシピ管理リストVer3.0.xlsx」)から読み込む。
+     取得状況(済・未)は、このブラウザの localStorage(ローカルストレージ。ブラウザの中に小さなデータを保存する仕組み)の
+     "pokopiaRecipe" に、表示の設定(並び順・表示する種類・絞り込み)は "pokopiaRecipeView" に保存する。外部には送らない。
+     広告(Google AdSense)は、index.html と同じコードを、</head> のすぐ上に入れている。
+     いまは日本語だけのページ(レシピ名の翻訳がないため)。index.html の⋮メニューの入口も、日本語のときだけ出している。 -->
+<meta name="description" content="ぽこあのレシピの取得状況を、チェックして管理できるツールです。">
+<link rel="apple-touch-icon" href="画像保管庫/home-icon.png">
+<link rel="icon" type="image/png" href="画像保管庫/home-icon.png">
+<style>
+  /* 色は、index.html の施設診断の配色と同じ値を書き写している(index.html の色を変えたときは、ここも直す) */
+  :root{
+    --bg:#FAF6EC; --surface:#FFFFFF; --surface-alt:#F1EADA; --surface-raised:#FFFFFF;
+    --text:#2E2A22; --text-muted:#7A7160; --text-faint:#A79E8C;
+    --primary:#3E7C59; --primary-strong:#2C5B40; --primary-soft:#DCEBE0;
+    --accent:#E8793A; --accent-strong:#C7601F; --accent-soft:#FBDDBF;
+    --border:#E4DAC3; --danger:#C15B4A;
+    --shadow:0 1px 2px rgba(46,42,34,0.06), 0 8px 24px -12px rgba(46,42,34,0.18);
+    --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+    /* 種類ごとの色(見出しの左の印と、進み具合の棒) */
+    --g-muji:#3E7C59; --g-buku:#3B82B8; --g-doki:#D9628A;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12172A; --surface:#1C2340; --surface-alt:#242C4C; --surface-raised:#262E50;
+      --text:#F1EDE0; --text-muted:#B6B2CE; --text-faint:#7D7AA0;
+      --primary:#7FD9A8; --primary-strong:#57C48B; --primary-soft:#233A31;
+      --accent:#F2A65A; --accent-strong:#F7BE81; --accent-soft:#3A2E1C;
+      --border:#333C63; --danger:#F0897A;
+      --shadow:0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -12px rgba(0,0,0,0.55);
+      --g-muji:#7FD9A8; --g-buku:#7CB8EA; --g-doki:#F29BB8;
+    }
+  }
+  *{box-sizing:border-box;}
+  html{ background:var(--bg); min-height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;
+    padding:0 18px; line-height:1.6; min-height:100vh; min-height:100dvh;
+  }
+  button, input{ font-family:inherit; }
+  a{ color:var(--primary-strong); }
+  h1,h2{ margin:0; }
+
+  /* ---------- ヘッダー(index.html と同じ見た目) ---------- */
+  header.top{
+    position:relative; z-index:20; margin:0 -18px; padding:14px 18px;
+    padding-top:calc(14px + env(safe-area-inset-top, 0px));
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+  }
+  header.top .mark{
+    width:38px; height:38px; border-radius:11px; flex:none; overflow:hidden;
+    background:linear-gradient(155deg, var(--primary) 0%, var(--primary-strong) 100%);
+    display:flex; align-items:center; justify-content:center; font-size:19px; box-shadow:var(--shadow);
+  }
+  header.top .mark img{ width:100%; height:100%; object-fit:cover; display:block; }
+  header.top .title{ font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:17px; }
+  header.top .sub{ font-size:11px; color:var(--text-muted); margin-top:1px; }
+  .header-menu-wrap{ margin-left:auto; position:relative; flex:none; }
+  .menu-btn{
+    width:34px; height:34px; border-radius:10px; border:1px solid var(--border); background:var(--surface);
+    display:flex; align-items:center; justify-content:center; font-size:19px; line-height:1;
+    color:var(--text-muted); cursor:pointer; padding:0;
+  }
+  .menu-btn:active{ background:var(--surface-alt); }
+  .menu-dropdown{
+    position:absolute; top:calc(100% + 6px); right:0; background:var(--surface-raised);
+    border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow);
+    min-width:220px; overflow:hidden; z-index:30;
+  }
+  .menu-dropdown .menu-item{
+    display:block; width:100%; text-align:left; padding:11px 14px; border:none; background:none;
+    font-size:12.5px; font-weight:700; color:var(--text); cursor:pointer; text-decoration:none;
+  }
+  .menu-dropdown .menu-item:active{ background:var(--surface-alt); }
+  .menu-dropdown .menu-item.danger{ color:var(--danger); border-top:1px solid var(--border); }
+
+  main{ max-width:720px; margin:0 auto; padding-bottom:80px; }
+  section{ margin-top:18px; }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow); padding:16px;
+  }
+
+  /* ---------- 進み具合 ---------- */
+  .hero{ padding-top:20px; }
+  .hero h1{ font-family:"M PLUS Rounded 1c",sans-serif; font-size:21px; font-weight:800; }
+  .hero p{ margin:6px 0 0; font-size:12.5px; color:var(--text-muted); }
+  .total-row{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .total-label{ font-size:12px; font-weight:800; color:var(--text-muted); }
+  .total-num{ font-family:"M PLUS Rounded 1c",sans-serif; font-size:28px; font-weight:800; color:var(--primary-strong); line-height:1.2; font-variant-numeric:tabular-nums; }
+  .total-den{ font-size:14px; font-weight:700; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  .total-pct{ margin-left:auto; font-size:13px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
+  .bar{ height:10px; border-radius:999px; background:var(--surface-alt); overflow:hidden; margin-top:8px; }
+  .bar > i{ display:block; height:100%; width:0; border-radius:999px; background:var(--primary); transition:width .25s; }
+  .bar.thin{ height:6px; margin-top:5px; }
+  .group-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+  @media (max-width:420px){ .group-stats{ gap:6px; } }
+  .gs{ padding:8px 10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg); }
+  .gs-name{ font-size:11.5px; font-weight:800; display:flex; align-items:center; gap:5px; }
+  .gs-num{ font-size:12px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  .gs-num b{ color:var(--text); font-size:14px; }
+  .dot{ width:9px; height:9px; border-radius:50%; flex:none; background:var(--gc); }
+  [data-g="無印"]{ --gc:var(--g-muji); }
+  [data-g="ブクブク"]{ --gc:var(--g-buku); }
+  [data-g="ドキドキ"]{ --gc:var(--g-doki); }
+  .gs .bar > i, .group-head .bar > i{ background:var(--gc); }
+
+  /* ---------- 操作(並び順・表示・絞り込み・検索) ---------- */
+  .ctrl-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .ctrl-row + .ctrl-row{ margin-top:12px; }
+  .ctrl-label{ flex:none; width:5.2em; font-size:12px; font-weight:800; color:var(--text-muted); }
+  .segmented{ display:inline-flex; border:1.5px solid var(--border); border-radius:999px; overflow:hidden; }
+  .segmented button{
+    padding:8px 15px; border:none; background:var(--surface); font-size:12.5px; font-weight:700;
+    color:var(--text-muted); cursor:pointer;
+  }
+  .segmented button + button{ border-left:1.5px solid var(--border); }
+  .segmented button.active{ background:var(--accent); color:#fff; }
+  .toggles{ display:flex; gap:6px; flex-wrap:wrap; }
+  .toggle{
+    display:inline-flex; align-items:center; gap:6px; padding:7px 13px 7px 10px; border-radius:999px;
+    border:1.5px solid var(--border); background:var(--surface); font-size:12.5px; font-weight:700;
+    color:var(--text-faint); cursor:pointer;
+  }
+  .toggle .tg-box{
+    width:16px; height:16px; border-radius:5px; border:1.5px solid var(--border); background:var(--surface);
+    display:flex; align-items:center; justify-content:center; font-size:11px; line-height:1; color:#fff;
+  }
+  .toggle[aria-pressed="true"]{ color:var(--text); border-color:var(--gc); background:color-mix(in srgb, var(--gc) 10%, var(--surface)); }
+  .toggle[aria-pressed="true"] .tg-box{ background:var(--gc); border-color:var(--gc); }
+  .toggle[aria-pressed="true"] .tg-box::before{ content:"✓"; font-weight:800; }
+  .search-wrap{ position:relative; flex:1; min-width:180px; }
+  .search-wrap input{
+    width:100%; height:42px; border:1.5px solid var(--border); border-radius:999px; background:var(--surface);
+    padding:0 40px 0 16px; font-size:14px; color:var(--text); outline:none;
+  }
+  .search-wrap input:focus{ border-color:var(--primary); }
+  .search-wrap input::placeholder{ color:var(--text-faint); }
+  .search-clear[hidden]{ display:none; }
+  .search-clear{
+    position:absolute; right:9px; top:50%; transform:translateY(-50%); width:26px; height:26px; border:none;
+    border-radius:50%; background:var(--surface-alt); color:var(--text-muted); font-size:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .cta-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  button.primary{
+    background:linear-gradient(155deg, var(--accent) 0%, var(--accent-strong) 100%); color:#fff; border:none;
+    padding:12px 22px; border-radius:999px; font-weight:800; font-size:14px; cursor:pointer; box-shadow:var(--shadow);
+    font-family:"M PLUS Rounded 1c",sans-serif; display:inline-flex; align-items:center; gap:8px;
+  }
+  button.primary:active{ transform:translateY(1px); }
+  button.ghost{
+    background:var(--surface); border:1.5px solid var(--border); color:var(--text-muted);
+    padding:10px 18px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;
+  }
+  button.ghost:active{ background:var(--surface-alt); }
+  .hint{ font-size:11.5px; color:var(--text-faint); }
+
+  /* ---------- 種類ごとの一覧 ---------- */
+  .group{ margin-top:22px; }
+  .group-head{
+    position:sticky; top:0; z-index:5; margin:0 -10px; padding:10px 10px 9px;
+    background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .group-head-row{ display:flex; align-items:center; gap:10px; }
+  .group-head h2{ font-family:"M PLUS Rounded 1c",sans-serif; font-size:16px; font-weight:800; display:flex; align-items:center; gap:7px; }
+  .group-head h2 .dot{ width:12px; height:12px; }
+  .group-count{ font-size:12px; color:var(--text-muted); font-weight:700; font-variant-numeric:tabular-nums; }
+  .all-done-btn{
+    margin-left:auto; flex:none; padding:7px 14px; border-radius:999px; cursor:pointer;
+    border:1.5px solid var(--primary); background:var(--surface); color:var(--primary-strong);
+    font-size:12px; font-weight:800;
+  }
+  .all-done-btn:active{ background:var(--primary-soft); }
+  .all-done-btn:disabled{ border-color:var(--border); color:var(--text-faint); cursor:default; background:var(--surface); }
+  .rc-list{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
+  @media (max-width:520px){ .rc-list{ grid-template-columns:1fr; } }
+  .rc-item{
+    display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 12px 8px 9px;
+    border:1.5px solid var(--border); border-radius:var(--radius-md); background:var(--surface);
+    text-align:left; cursor:pointer; color:var(--text); -webkit-tap-highlight-color:transparent;
+  }
+  .rc-item:active{ transform:translateY(1px); }
+  .rc-mark{
+    flex:none; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:800; border:1.5px solid var(--accent); color:var(--accent-strong); background:var(--surface);
+  }
+  .rc-name{ flex:1; min-width:0; font-size:13.5px; font-weight:700; line-height:1.45; overflow-wrap:anywhere; }
+  .rc-item.done{ background:var(--primary-soft); border-color:color-mix(in srgb, var(--primary) 35%, var(--border)); }
+  .rc-item.done .rc-mark{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .rc-item.done .rc-name{ color:var(--text-muted); }
+  .empty{ grid-column:1 / -1; padding:18px 8px; text-align:center; font-size:12.5px; color:var(--text-faint); }
+  .no-groups{ margin-top:22px; text-align:center; font-size:13px; color:var(--text-faint); }
+
+  /* ---------- 小窓(テキスト出力・確認) ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,16,8,.45); display:flex; align-items:center; justify-content:center;
+    z-index:100; padding:20px;
+  }
+  .overlay[hidden]{ display:none; }
+  .dialog{
+    position:relative; width:100%; max-width:440px; max-height:calc(100dvh - 40px); overflow-y:auto;
+    background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow); padding:22px 18px 18px;
+  }
+  .dialog h2{ font-family:"M PLUS Rounded 1c",sans-serif; font-size:15px; font-weight:800; margin-bottom:8px; padding-right:30px; }
+  .dialog p{ font-size:12.5px; line-height:1.8; margin:0 0 10px; }
+  .dialog-close{
+    position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%; border:none;
+    background:var(--surface-alt); color:var(--text-muted); font-size:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .dialog textarea{
+    width:100%; height:300px; resize:vertical; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--bg); color:var(--text); padding:10px 12px; font-size:13px; line-height:1.7; font-family:inherit;
+  }
+  .dialog .cta-row{ margin-top:12px; }
+  .dialog .cta-row button{ flex:1; justify-content:center; }
+  button.danger{
+    background:var(--danger); color:#fff; border:none; padding:12px 22px; border-radius:999px;
+    font-weight:800; font-size:14px; cursor:pointer;
+  }
+
+  /* ---------- 下に出る小さな知らせ(「元に戻す」付き) ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+    z-index:120; display:flex; align-items:center; gap:12px; max-width:calc(100% - 32px);
+    padding:10px 10px 10px 16px; border-radius:999px; background:#2E2A22; color:#fff;
+    font-size:12.5px; font-weight:700; box-shadow:var(--shadow);
+  }
+  .toast[hidden]{ display:none; }
+  .toast button{
+    flex:none; border:none; border-radius:999px; padding:6px 13px; background:#fff; color:#2E2A22;
+    font-size:12px; font-weight:800; cursor:pointer;
+  }
+  .toast button[hidden]{ display:none; }
+  .to-top{
+    position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:90;
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--text-muted); font-size:17px; cursor:pointer; box-shadow:var(--shadow);
+  }
+  .to-top[hidden]{ display:none; }
+  footer.site-footer{ max-width:720px; margin:-50px auto 0; padding:0 0 calc(22px + env(safe-area-inset-bottom, 0px)); text-align:center; font-size:12px; }
+  footer.site-footer a{ color:var(--text-muted); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<!-- Google AdSense のコード(index.html と同じもの。2026年12月12日に追加)。index.html の AdSense のコードを変えたときは、ここも同じに直す。 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8975014206367755"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="mark"><img src="画像保管庫/home-icon.png" alt="" onerror="this.parentNode.textContent='🏕️'"></div>
+  <div>
+    <div class="title">ぽこあレシピチェッカー</div>
+    <div class="sub">レシピの取得状況を、チェックして管理</div>
+  </div>
+  <div class="header-menu-wrap">
+    <button type="button" class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="メニュー">⋮</button>
+    <div class="menu-dropdown" id="menuDropdown" hidden>
+      <a class="menu-item" href="index.html">ぽこあ施設診断にもどる</a>
+      <button type="button" class="menu-item" id="exportMenuItem">「未」のレシピをテキストで出力</button>
+      <button type="button" class="menu-item danger" id="resetMenuItem">取得状況をすべてリセット</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>レシピの取得状況</h1>
+    <p>レシピ名を押すと「済」と「未」が切り替わります。取得状況は、このブラウザに自動で保存されます。</p>
+  </section>
+
+  <!-- 進み具合(全体と、種類ごと) -->
+  <section class="card" aria-label="進み具合">
+    <div class="total-row">
+      <span class="total-label">取得済み</span>
+      <span class="total-num" id="totalDone">0</span>
+      <span class="total-den" id="totalAll">/ 0</span>
+      <span class="total-pct" id="totalPct">0%</span>
+    </div>
+    <div class="bar"><i id="totalBar"></i></div>
+    <div class="group-stats" id="groupStats"></div>
+  </section>
+
+  <!-- 並び順・表示する種類・絞り込み・検索 -->
+  <section class="card" aria-label="表示の設定">
+    <div class="ctrl-row">
+      <span class="ctrl-label">並び順</span>
+      <div class="segmented" id="sortSeg">
+        <button type="button" data-v="kind">種類順</button>
+        <button type="button" data-v="kana">五十音順</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">表示</span>
+      <div class="toggles" id="groupToggles"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">絞り込み</span>
+      <div class="segmented" id="filterSeg">
+        <button type="button" data-v="all">すべて</button>
+        <button type="button" data-v="todo">未だけ</button>
+        <button type="button" data-v="done">済だけ</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">検索</span>
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="レシピ名で探す" autocomplete="off">
+        <button type="button" class="search-clear" id="searchClear" aria-label="検索をクリア" hidden>✕</button>
+      </div>
+    </div>
+    <div class="cta-row">
+      <button type="button" class="primary" id="exportBtn">📝 「未」のレシピをテキストで出力</button>
+    </div>
+  </section>
+
+  <div id="groups"></div>
+</main>
+
+<footer class="site-footer"><a href="privacy.html">プライバシーポリシー</a></footer>
+
+<!-- テキスト出力の小窓 -->
+<div class="overlay" id="exportOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <button type="button" class="dialog-close" data-close aria-label="閉じる">✕</button>
+    <h2 id="exportTitle">「未」のレシピ一覧</h2>
+    <p class="hint" id="exportNote"></p>
+    <textarea id="exportText" readonly></textarea>
+    <div class="cta-row">
+      <button type="button" class="primary" id="copyBtn">コピーする</button>
+      <button type="button" class="ghost" id="saveTxtBtn">テキストファイルで保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 確認の小窓(「全て済にする」「すべてリセット」) -->
+<div class="overlay" id="confirmOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <div class="cta-row">
+      <button type="button" class="ghost" data-close>やめる</button>
+      <button type="button" class="primary" id="confirmOk">はい</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo" hidden>元に戻す</button></div>
+<button type="button" class="to-top" id="toTop" aria-label="ページの先頭へ" hidden>↑</button>
+
+<script src="recipe_data.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ===== 準備 =====
+  const GROUPS = ["無印", "ブクブク", "ドキドキ"];   // 画面に出す種類の順番
+  const STATUS_KEY = "pokopiaRecipe";       // 取得状況(「済」のレシピの目印の一覧)
+  const VIEW_KEY = "pokopiaRecipeView";     // 表示の設定(並び順・表示する種類・絞り込み)
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const nfkc = s => String(s == null ? "" : s).normalize("NFKC");
+  const toHira = s => s.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  const toKata = s => s.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+  const normSearch = s => toKata(nfkc(s)).toLowerCase();
+
+  // 五十音順の並べ替えのための「読み」(漢字を RECIPE_YOMI で置きかえ、カタカナをひらがなにする)
+  const yomiPairs = Object.entries(typeof RECIPE_YOMI !== "undefined" ? RECIPE_YOMI : {}).sort((a, b) => b[0].length - a[0].length);
+  function yomiOf(name){
+    let s = nfkc(name);
+    yomiPairs.forEach(([k, v]) => { s = s.split(k).join(v); });
+    if (/[一-鿿]/.test(s)) console.warn("[レシピ] 読みが登録されていない漢字があります(recipe_data.js の RECIPE_YOMI に足してください): " + name);
+    return toHira(s);
+  }
+  const collator = new Intl.Collator("ja");
+
+  // レシピの一覧を作る。保存の目印(key)は「種類|レシピ名」(レシピ名は、全角・半角をそろえたもの)。同じ種類に同じ名前があるときは、2つ目から「#2」を付ける
+  const seen = new Map();
+  const recipes = (typeof RECIPES !== "undefined" ? RECIPES : []).map(r => {
+    const base = r.g + "|" + nfkc(r.name);   // 全角・半角のちがい(（ と ( など)は、同じレシピとして扱う
+    const n = (seen.get(base) || 0) + 1;
+    seen.set(base, n);
+    return { g: r.g, no: r.no, name: r.name, key: n > 1 ? base + "#" + n : base, yomi: yomiOf(r.name), search: normSearch(r.name) };
+  });
+  const byGroup = {};
+  GROUPS.forEach(g => { byGroup[g] = recipes.filter(r => r.g === g); });
+
+  // ===== 保存と読み込み =====
+  let done = new Set();
+  try { const v = JSON.parse(localStorage.getItem(STATUS_KEY) || "[]"); if (Array.isArray(v)) done = new Set(v); } catch (e) {}
+  const view = { sort: "kind", show: GROUPS.slice(), filter: "all" };
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+    if (v && (v.sort === "kind" || v.sort === "kana")) view.sort = v.sort;
+    if (v && Array.isArray(v.show)) view.show = GROUPS.filter(g => v.show.includes(g));
+    if (v && ["all", "todo", "done"].includes(v.filter)) view.filter = v.filter;
+  } catch (e) {}
+  function saveStatus(){ try { localStorage.setItem(STATUS_KEY, JSON.stringify(Array.from(done))); } catch (e) {} }
+  function saveView(){ try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (e) {} }
+  let searchText = "";
+
+  // ===== 画面の部品 =====
+  const $ = id => document.getElementById(id);
+  const groupsEl = $("groups");
+
+  function sortedList(g){
+    const list = byGroup[g].slice();
+    if (view.sort === "kana") list.sort((a, b) => collator.compare(a.yomi, b.yomi) || a.no - b.no);
+    else list.sort((a, b) => a.no - b.no);
+    return list;
+  }
+  function visibleList(g){
+    const q = normSearch(searchText.trim());
+    return sortedList(g).filter(r => {
+      if (view.filter === "todo" && done.has(r.key)) return false;
+      if (view.filter === "done" && !done.has(r.key)) return false;
+      if (q && !r.search.includes(q)) return false;
+      return true;
+    });
+  }
+  const countDone = g => byGroup[g].reduce((n, r) => n + (done.has(r.key) ? 1 : 0), 0);
+  const pct = (a, b) => b ? Math.floor(a / b * 1000) / 10 : 0;
+
+  function itemHtml(r){
+    const isDone = done.has(r.key);
+    return '<button type="button" class="rc-item' + (isDone ? " done" : "") + '" data-k="' + esc(r.key) + '" aria-pressed="' + isDone + '">' +
+      '<span class="rc-mark">' + (isDone ? "済" : "未") + '</span>' +
+      '<span class="rc-name">' + esc(r.name) + '</span>' +
+      '</button>';   // No.(Excelの並び順を保つための番号)は、画面には出さない(2026年12月12日に、私の指示で消した)
+  }
+
+  // 一覧を作り直す(並び順・表示・絞り込み・検索を変えたとき)
+  function renderList(){
+    if (!view.show.length) { groupsEl.innerHTML = '<p class="no-groups">「表示」で、見たい種類をオンにしてください。</p>'; return; }
+    groupsEl.innerHTML = view.show.map(g => {
+      const list = visibleList(g);
+      return '<section class="group" data-g="' + esc(g) + '">' +
+        '<div class="group-head">' +
+          '<div class="group-head-row">' +
+            '<h2><span class="dot"></span>' + esc(g) + '</h2>' +
+            '<span class="group-count" data-count></span>' +
+            '<button type="button" class="all-done-btn" data-alldone="' + esc(g) + '">全て済にする</button>' +
+          '</div>' +
+          '<div class="bar thin"><i data-bar></i></div>' +
+        '</div>' +
+        '<div class="rc-list">' + (list.length ? list.map(itemHtml).join("") : '<p class="empty">あてはまるレシピはありません。</p>') + '</div>' +
+      '</section>';
+    }).join("");
+    renderCounts();
+  }
+
+  // 数字と棒だけを書きかえる(1つ切り替えたときは、一覧を作り直さない。「未だけ」の表示中に押しても、すぐには消えない)
+  function renderCounts(){
+    let all = 0, d = 0;
+    $("groupStats").innerHTML = GROUPS.map(g => {
+      const n = byGroup[g].length, c = countDone(g);
+      all += n; d += c;
+      return '<div class="gs" data-g="' + esc(g) + '"><div class="gs-name"><span class="dot"></span>' + esc(g) + '</div>' +
+        '<div class="gs-num"><b>' + c + '</b> / ' + n + '</div><div class="bar thin"><i style="width:' + pct(c, n) + '%"></i></div></div>';
+    }).join("");
+    $("totalDone").textContent = d;
+    $("totalAll").textContent = "/ " + all;
+    $("totalPct").textContent = pct(d, all) + "%";
+    $("totalBar").style.width = pct(d, all) + "%";
+    groupsEl.querySelectorAll(".group").forEach(sec => {
+      const g = sec.getAttribute("data-g"), n = byGroup[g].length, c = countDone(g);
+      sec.querySelector("[data-count]").textContent = "済 " + c + " / " + n;
+      sec.querySelector("[data-bar]").style.width = pct(c, n) + "%";
+      sec.querySelector("[data-alldone]").disabled = c === n;
+    });
+  }
+
+  function renderControls(){
+    $("sortSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === view.sort));
+    $("filterSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === view.filter));
+    $("groupToggles").innerHTML = GROUPS.map(g =>
+      '<button type="button" class="toggle" data-g="' + esc(g) + '" aria-pressed="' + view.show.includes(g) + '"><span class="tg-box"></span>' + esc(g) + '</button>'
+    ).join("");
+  }
+
+  // ===== 知らせ(元に戻す) =====
+  let toastTimer = null, undoFn = null;
+  function showToast(text, undo){
+    $("toastText").textContent = text;
+    undoFn = undo || null;
+    $("toastUndo").hidden = !undo;
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $("toast").hidden = true; undoFn = null; }, 6000);
+  }
+  $("toastUndo").addEventListener("click", () => {
+    if (undoFn) undoFn();
+    undoFn = null; $("toast").hidden = true;
+  });
+
+  // ===== 確認の小窓 =====
+  let confirmFn = null;
+  function askConfirm(title, text, okLabel, danger, fn){
+    $("confirmTitle").textContent = title;
+    $("confirmText").textContent = text;
+    const ok = $("confirmOk");
+    ok.textContent = okLabel;
+    ok.className = danger ? "danger" : "primary";
+    confirmFn = fn;
+    $("confirmOverlay").hidden = false;
+    ok.focus();
+  }
+  $("confirmOk").addEventListener("click", () => { const f = confirmFn; closeOverlays(); if (f) f(); });
+
+  function closeOverlays(){
+    $("exportOverlay").hidden = true;
+    $("confirmOverlay").hidden = true;
+    confirmFn = null;
+  }
+  document.querySelectorAll(".overlay").forEach(ov => {
+    ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-close]")) closeOverlays(); });
+  });
+
+  // ===== 操作 =====
+  // レシピを押す → 済・未を切り替え
+  groupsEl.addEventListener("click", e => {
+    const item = e.target.closest(".rc-item");
+    if (item) {
+      const k = item.getAttribute("data-k");
+      const nowDone = !done.has(k);
+      if (nowDone) done.add(k); else done.delete(k);
+      saveStatus();
+      item.classList.toggle("done", nowDone);
+      item.setAttribute("aria-pressed", nowDone);
+      item.querySelector(".rc-mark").textContent = nowDone ? "済" : "未";
+      renderCounts();
+      return;
+    }
+    const allBtn = e.target.closest("[data-alldone]");
+    if (allBtn) {
+      const g = allBtn.getAttribute("data-alldone");
+      const rest = byGroup[g].filter(r => !done.has(r.key));
+      if (!rest.length) return;
+      askConfirm("「" + g + "」を全て済にしますか？", "「" + g + "」の「未」のレシピ " + rest.length + "件を、すべて「済」にします。", "全て済にする", false, () => {
+        rest.forEach(r => done.add(r.key));
+        saveStatus(); renderList();
+        showToast("「" + g + "」を全て済にしました", () => {
+          rest.forEach(r => done.delete(r.key));
+          saveStatus(); renderList();
+        });
+      });
+    }
+  });
+
+  $("sortSeg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    view.sort = b.dataset.v; saveView(); renderControls(); renderList();
+  });
+  $("filterSeg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    view.filter = b.dataset.v; saveView(); renderControls(); renderList();
+  });
+  $("groupToggles").addEventListener("click", e => {
+    const b = e.target.closest(".toggle"); if (!b) return;
+    const g = b.getAttribute("data-g");
+    view.show = view.show.includes(g) ? view.show.filter(x => x !== g) : GROUPS.filter(x => x === g || view.show.includes(x));
+    saveView(); renderControls(); renderList();
+  });
+  let searchTimer = null;
+  $("searchInput").addEventListener("input", e => {
+    searchText = e.target.value;
+    $("searchClear").hidden = !searchText;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderList, 120);
+  });
+  $("searchClear").addEventListener("click", () => {
+    $("searchInput").value = ""; searchText = ""; $("searchClear").hidden = true; renderList(); $("searchInput").focus();
+  });
+
+  // ===== 「未」のレシピをテキストで出力 =====
+  function today(sep){
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + sep + p(d.getMonth() + 1) + sep + p(d.getDate());
+  }
+  function buildExportText(){
+    const lines = ["ぽこあ 未取得レシピ一覧（" + today("/") + "）", "並び順：" + (view.sort === "kana" ? "五十音順" : "種類順"), ""];
+    let total = 0;
+    view.show.forEach(g => {
+      const list = sortedList(g).filter(r => !done.has(r.key));
+      total += list.length;
+      lines.push("■" + g + "（未 " + list.length + "件）");
+      if (list.length) list.forEach(r => lines.push("・" + r.name));
+      else lines.push("（すべて取得済み）");
+      lines.push("");
+    });
+    lines.push("合計 " + total + "件");
+    return lines.join("\n");
+  }
+  function openExport(){
+    closeMenu();
+    if (!view.show.length) { showToast("「表示」で、出力したい種類をオンにしてください"); return; }
+    $("exportNote").textContent = "「表示」をオンにしている種類（" + view.show.join("・") + "）の「未」のレシピを出力します。";
+    $("exportText").value = buildExportText();
+    $("exportOverlay").hidden = false;
+  }
+  $("exportBtn").addEventListener("click", openExport);
+  $("exportMenuItem").addEventListener("click", openExport);
+  $("copyBtn").addEventListener("click", () => {
+    const ta = $("exportText"), text = ta.value;
+    const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} return ok; };
+    const done_ = ok => showToast(ok ? "コピーしました" : "コピーできませんでした。文字を選んでコピーしてください");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done_(true), () => done_(fallback()));
+    else done_(fallback());
+  });
+  $("saveTxtBtn").addEventListener("click", () => {
+    const blob = new Blob(["﻿" + $("exportText").value.replace(/\n/g, "\r\n")], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "未取得レシピ_" + today("") + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // ===== ⋮メニュー =====
+  const menuBtn = $("menuBtn"), menuDropdown = $("menuDropdown");
+  function closeMenu(){ menuDropdown.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); }
+  menuBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const willOpen = menuDropdown.hidden;
+    menuDropdown.hidden = !willOpen;
+    menuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  });
+  document.addEventListener("click", e => { if (!menuDropdown.hidden && !menuDropdown.contains(e.target) && e.target !== menuBtn) closeMenu(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeOverlays(); } });
+  $("resetMenuItem").addEventListener("click", () => {
+    closeMenu();
+    if (!done.size) { showToast("「済」のレシピはありません"); return; }
+    askConfirm("取得状況をすべてリセットしますか？", "すべてのレシピ（無印・ブクブク・ドキドキ）が「未」に戻ります。", "リセットする", true, () => {
+      const before = new Set(done);
+      done = new Set(); saveStatus(); renderList();
+      showToast("リセットしました", () => { done = before; saveStatus(); renderList(); });
+    });
+  });
+
+  // ページの先頭へ戻るボタン(少し下までスクロールしたら出す)
+  const toTop = $("toTop");
+  window.addEventListener("scroll", () => { toTop.hidden = window.scrollY < 600; }, { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  if (!recipes.length) console.warn("[レシピ] recipe_data.js が読み込めませんでした");
+  renderControls();
+  renderList();
+})();
+</script>
+</body>
+</html>

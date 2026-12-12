@@ -289,6 +289,9 @@
     color:var(--text); cursor:pointer;
   }
   .menu-dropdown .menu-item:active{ background:var(--surface-alt); }
+  /* ⋮メニューの中のリンク(ぽこあレシピチェッカー)を、ほかのボタンと同じ見た目にする */
+  .menu-dropdown a.menu-item{ text-decoration:none; }
+  .menu-dropdown a.menu-item[hidden]{ display:none; }
   /* 言語の切り替え: ⋮メニューのいちばん下の「言語 / Language」を押すと、小窓(言語の一覧)が開く */
   .lang-list{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
   .lang-list .lang-item{
@@ -1126,6 +1129,8 @@
       <button type="button" class="menu-item" id="switchToFurnitureMenuItem" data-i18n="家具からポケモン診断に切り替え">家具からポケモン診断に切り替え</button>
       <button type="button" class="menu-item" id="switchToFacilityMenuItem" data-i18n="施設診断に切り替え" hidden>施設診断に切り替え</button>
       <button type="button" class="menu-item" id="switchToKariMenuItem" data-i18n="仮住まいシミュレータに切り替え">仮住まいシミュレータに切り替え</button>
+      <!-- ぽこあレシピチェッカー(同じ場所の recipe.html。2026年12月12日に追加)。レシピ名の翻訳がないため、日本語のときだけ出す(data-only-ja) -->
+      <a class="menu-item" id="recipeMenuItem" href="recipe.html" data-only-ja>ぽこあレシピチェッカー</a>
       <button type="button" class="menu-item" id="aboutMenuItem" data-i18n="このツールについて">このツールについて</button>
       <button type="button" class="menu-item" id="howMenuItem" data-i18n="使い方">使い方</button>
       <button type="button" class="menu-item" id="newsMenuItem" data-i18n="お知らせ">お知らせ</button>

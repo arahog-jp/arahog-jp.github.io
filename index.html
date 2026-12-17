@@ -1162,6 +1162,24 @@
   .srch-group-title{ font-size:13px; font-weight:800; color:var(--primary-strong); }
   .srch-group-note{ font-size:10.5px; color:var(--text-faint); font-weight:600; }
   .srch-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  /* 「ポケモン」「家具」の切りかえ(2026年12月17日に追加) */
+  .srch-tabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .srch-tab{
+    flex:1; padding:9px 10px; border-radius:var(--radius-md); border:1.5px solid var(--border);
+    background:var(--surface); font-size:13px; font-weight:800; color:var(--text-muted); cursor:pointer;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  .srch-tab.on{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  /* AND検索・OR検索の切りかえ(2026年12月17日に追加。はじめはOR検索のチェックボックス、同じ日に、タップで切りかえるボタンに変更) */
+  .srch-mode{ margin:0 0 10px; padding:8px 10px 9px; border-radius:var(--radius-md); background:var(--surface-alt); }
+  .srch-mode-btns{ display:flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:3px; }
+  .srch-mode-btn{
+    flex:1; padding:6px 8px; border:none; border-radius:999px; background:none; cursor:pointer;
+    font-size:12.5px; font-weight:800; color:var(--text-muted); font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  .srch-mode-btn.on{ background:var(--accent); color:#fff; }
+  .srch-mode-desc{ display:block; margin-top:6px; font-size:10.5px; color:var(--text-faint); font-weight:600; text-align:center; }
+  .srch-hitn{ font-size:10px; font-weight:700; color:var(--primary-strong); background:var(--primary-soft); border-radius:999px; padding:1px 7px; margin-left:6px; vertical-align:2px; }
   /* 条件のボタン(押すと選ばれて、色が付く)。右の小さい数字は、それを足したときに当てはまるポケモンの数 */
   .srch-chip{
     display:inline-flex; align-items:center; gap:5px;
@@ -1569,6 +1587,7 @@
       <h1><span data-i18n="得意なこと・環境・好物から">得意なこと・環境・好物から</span><br><span data-i18n="ポケモンを">ポケモンを</span><br><span data-i18n="検索します">検索します</span></h1>
     </div>
     <p data-i18n="得意なこと・好きな環境・好物を選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。">得意なこと・好きな環境・好物を選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。</p>
+    <p data-i18n="「家具」に切りかえると、環境と属性で家具をさがせます。">「家具」に切りかえると、環境と属性で家具をさがせます。</p>
   </div>
 
   <section>
@@ -1576,18 +1595,19 @@
       <h2>① <span data-i18n="条件をえらぶ">条件をえらぶ</span></h2>
       <span class="count" id="srchSelectedCount"></span>
     </div>
-    <div class="srch-group">
-      <div class="srch-group-head"><span class="srch-group-title" data-i18n="得意なこと">得意なこと</span></div>
-      <div class="srch-chips" id="srchSkillChips"></div>
+    <!-- 「ポケモン」「家具」の切りかえと、OR検索のオン・オフ(2026年12月17日に追加)。条件のまとまり(#srchGroups)は、プログラムで作る -->
+    <div class="srch-tabs" role="tablist">
+      <button type="button" class="srch-tab on" id="srchTabPokemon" data-kind="pokemon" role="tab" aria-selected="true" data-i18n="ポケモン">ポケモン</button>
+      <button type="button" class="srch-tab" id="srchTabFurniture" data-kind="furniture" role="tab" aria-selected="false" data-i18n="家具">家具</button>
     </div>
-    <div class="srch-group">
-      <div class="srch-group-head"><span class="srch-group-title" data-i18n="好きな環境">好きな環境</span><span class="srch-group-note" data-i18n="※ 好きな環境は、1つだけ選べます">※ 好きな環境は、1つだけ選べます</span></div>
-      <div class="srch-chips" id="srchEnvChips"></div>
+    <div class="srch-mode">
+      <div class="srch-mode-btns" role="radiogroup">
+        <button type="button" class="srch-mode-btn on" id="srchAndBtn" data-or="0" role="radio" aria-checked="true" data-i18n="AND検索">AND検索</button>
+        <button type="button" class="srch-mode-btn" id="srchOrBtn" data-or="1" role="radio" aria-checked="false" data-i18n="OR検索">OR検索</button>
+      </div>
+      <span class="srch-mode-desc" id="srchModeDesc"></span>
     </div>
-    <div class="srch-group">
-      <div class="srch-group-head"><span class="srch-group-title" data-i18n="好物">好物</span></div>
-      <div class="srch-chips" id="srchLikeChips"></div>
-    </div>
+    <div id="srchGroups"></div>
     <div class="cta-row">
       <button class="ghost" id="srchResetBtn" data-i18n="えらび直す">えらび直す</button>
     </div>
@@ -1596,7 +1616,7 @@
   <section>
     <div class="section-head">
       <h2>② <span data-i18n="検索結果">検索結果</span></h2>
-      <span class="dex-copy-wrap fac-names-copy" id="srchCopyWrap" hidden><span class="dex-copy-msg fac-copy-label" aria-live="polite" data-i18n="ポケモン名をコピー">ポケモン名をコピー</span><button type="button" class="dex-copy-btn" id="srchCopyBtn" data-i18n-aria="ポケモン名をコピー" data-i18n-title="ポケモン名をコピー" aria-label="ポケモン名をコピー" title="ポケモン名をコピー"></button></span>
+      <span class="dex-copy-wrap fac-names-copy" id="srchCopyWrap" hidden><span class="dex-copy-msg fac-copy-label" id="srchCopyLabel" aria-live="polite" data-i18n="ポケモン名をコピー">ポケモン名をコピー</span><button type="button" class="dex-copy-btn" id="srchCopyBtn" data-i18n-aria="ポケモン名をコピー" data-i18n-title="ポケモン名をコピー" aria-label="ポケモン名をコピー" title="ポケモン名をコピー"></button></span>
     </div>
     <div id="srchResultBody"></div>
   </section>
@@ -3841,109 +3861,194 @@
   }
 
   // ===== ぽこあデータ検索(2026年12月17日に追加) =====
-  // 「得意なこと」(data.js の skills。Excelの「得意1」「得意2」)・「好きな環境」(env)・「好物」(likes。Excelの「好物1」〜「好物5」)で、
-  // ポケモンを絞り込む。選んだ条件は、すべてに当てはまるポケモンだけを出す(種類の中でも、種類をまたいでも「かつ」)。
-  // 好きな環境は、ポケモン1匹に1つだけなので、1つだけ選べる(別の環境を押すと、入れかわる)。
-  // 住めないポケモン("livable": false)は、ほかのツールと同じく、出さない(selectablePokemons を使う)。
-  // 選んだ条件は、ブラウザに保存しない(開き直すと、何も選んでいない状態に戻る)。
-  // 判定は、ほかのツールと同じく、日本語の名前で行う。画面に出すときだけ、tr()・pName()・aName() で翻訳する
+  // 「ポケモン」と「家具」を切りかえて、条件で絞り込む(家具は、同じ日の、2回目の追加)。
+  // ・ポケモン：「得意なこと」(data.js の skills。Excelの「得意1」「得意2」)・「好きな環境」(env)・「好物」(likes。Excelの「好物1」〜「好物5」)。
+  //   住めないポケモン("livable": false)は、ほかのツールと同じく、出さない(selectablePokemons を使う)。
+  // ・家具：「環境」と「属性」(attrs)。家具の環境は、data.js の家具の "env"(照明・冷房・暖房・潤い・乾燥・庇)を、
+  //   FURN_CAT_ENV で、ポケモンの環境(あかるい・すずしい…)に読みかえる。
+  //   ほかのツールは、照明40以上などの基準(ENV_SHOW_MIN)に届かない家具を、環境の家具として扱わないが、
+  //   データ検索では、私(ほぐす)の指示で、数値に関係なく、環境を変える家具をすべて当てはめる(元の分類の f.envRaw を使う)。
+  // ・ふだん(OR検索がオフ)は、選んだ条件の、すべてに当てはまるものだけを出す(種類の中でも、種類をまたいでも「かつ」)。
+  //   ポケモンの好きな環境は、1匹に1つだけなので、OR検索がオフのときは、1つだけ選べる(別の環境を押すと、入れかわる)。
+  // ・AND検索・OR検索は、① のボタンをタップして切りかえる(はじめはチェックボックスだったが、同じ日に、私〔ほぐす〕の指示でボタンに変更)。
+  // ・OR検索をオンにすると、選んだ条件の、どれか1つにでも当てはまるものを出す。当てはまった数が多い順に並べて、名前の右に、その数を出す。
+  // 選んだ条件・切りかえ・OR検索は、ブラウザに保存しない(開き直すと、何も選んでいない状態に戻る)。
+  // 判定は、ほかのツールと同じく、日本語の名前で行う。画面に出すときだけ、tr()・pName()・fName()・aName() で翻訳する
   // (得意なことの名前と、環境の名前は、lang.js の "ui" に入っているので tr() を使う)。
-  const srchSkillChipsEl = document.getElementById("srchSkillChips");
-  const srchEnvChipsEl = document.getElementById("srchEnvChips");
-  const srchLikeChipsEl = document.getElementById("srchLikeChips");
+  const srchGroupsEl = document.getElementById("srchGroups");
   const srchResultBodyEl = document.getElementById("srchResultBody");
   const srchSelectedCountEl = document.getElementById("srchSelectedCount");
   const srchCopyWrap = document.getElementById("srchCopyWrap");
   const srchCopyBtn = document.getElementById("srchCopyBtn");
+  const srchCopyLabel = document.getElementById("srchCopyLabel");
+  const srchModeBtns = [document.getElementById("srchAndBtn"), document.getElementById("srchOrBtn")];
+  const srchModeDesc = document.getElementById("srchModeDesc");
+  const srchTabs = Array.from(document.querySelectorAll(".srch-tab"));
   srchCopyBtn.innerHTML = COPY_ICON;
-  const srchPool = selectablePokemons;
-  // 条件のボタンに出す候補(data.js にあるものだけ。数が多い順に並べるため、件数も数えておく)
-  const srchSkillCount = new Map(), srchLikeCount = new Map();
-  srchPool.forEach(p => {
-    (p.skills || []).forEach(k => srchSkillCount.set(k, (srchSkillCount.get(k) || 0) + 1));
-    (p.likes || []).forEach(a => srchLikeCount.set(a, (srchLikeCount.get(a) || 0) + 1));
-  });
-  const SRCH_SKILLS = Array.from(srchSkillCount.keys());
-  const SRCH_ENVS = ENV_ORDER.filter(e => srchPool.some(p => p.env === e));
-  const SRCH_LIKES = Array.from(srchLikeCount.keys());
-  const srchSel = { skills: new Set(), env: null, likes: new Set() };
-  function srchMatch(p, sel){
-    for (const k of sel.skills) if (!(p.skills || []).includes(k)) return false;
-    if (sel.env && p.env !== sel.env) return false;
-    for (const a of sel.likes) if (!(p.likes || []).includes(a)) return false;
-    return true;
+  // 家具が変える環境(数値に関係なく。同じ環境は1つにまとめる)。数値は、画面に出すときに使う。
+  function srchFurnEnvs(f){
+    const out = [];
+    (f.envRaw || []).forEach(e => {
+      const env = FURN_CAT_ENV[e.cat];
+      if (!env) return;
+      const o = out.find(x => x.env === env);
+      if (o) { if (e.val !== null) o.vals.push(e.val); }
+      else out.push({ env, vals: e.val !== null ? [e.val] : [] });
+    });
+    return out;
   }
-  const srchCountWith = sel => srchPool.reduce((n, p) => n + (srchMatch(p, sel) ? 1 : 0), 0);
-  const srchCopySel = () => ({ skills: new Set(srchSel.skills), env: srchSel.env, likes: new Set(srchSel.likes) });
-  const srchSelCount = () => srchSel.skills.size + (srchSel.env ? 1 : 0) + srchSel.likes.size;
-  // 条件のボタン。並びは、いまの言語の名前順(環境だけは、ほかのツールと同じ ENV_ORDER の順)。
-  // 右の数字は、その条件を足したとき(環境は、入れかえたとき)に当てはまるポケモンの数。0匹になるボタンは押せない。
-  function srchChipHtml(kind, ja, label, on, n){
+  furniture.forEach(f => { f.srchEnvs = srchFurnEnvs(f); });
+  // 種類ごとの、条件のまとまり。has：そのポケモン・家具がもっている値の一覧。label：画面に出す名前。
+  // single：OR検索がオフのとき、1つだけ選べるまとまり。
+  const SRCH_KINDS = {
+    pokemon: {
+      pool: selectablePokemons,
+      name: p => pName(p.name),
+      copyLabel: "ポケモン名をコピー",
+      groups: [
+        { key: "skills", title: "得意なこと", label: k => tr(k), has: p => p.skills || [] },
+        { key: "env", title: "好きな環境", label: e => tr(e), has: p => p.env ? [p.env] : [], order: ENV_ORDER, single: true, note: "※ 好きな環境は、1つだけ選べます" },
+        { key: "likes", title: "好物", label: a => aName(a), has: p => p.likes || [] }
+      ]
+    },
+    furniture: {
+      pool: furniture,
+      name: f => fName(f.name),
+      copyLabel: "家具名をコピー",
+      groups: [
+        { key: "env", title: "環境", label: e => tr(e), has: f => f.srchEnvs.map(x => x.env), order: ENV_ORDER, note: "※ 環境を変える家具は、数値に関係なく当てはまります" },
+        { key: "attrs", title: "属性", label: a => aName(a), has: f => f.attrs || [] }
+      ]
+    }
+  };
+  // 条件のボタンに出す候補(data.js にあるものだけ)
+  Object.values(SRCH_KINDS).forEach(K => {
+    K.groups.forEach(G => {
+      const seen = new Set();
+      K.pool.forEach(it => G.has(it).forEach(v => seen.add(v)));
+      G.values = G.order ? G.order.filter(v => seen.has(v)) : Array.from(seen);
+    });
+  });
+  let srchKind = "pokemon";
+  let srchOr = false;
+  const srchSel = {};
+  Object.keys(SRCH_KINDS).forEach(k => { srchSel[k] = {}; SRCH_KINDS[k].groups.forEach(G => { srchSel[k][G.key] = new Set(); }); });
+  const srchConds = sel => { const c = []; Object.keys(sel).forEach(g => sel[g].forEach(v => c.push([g, v]))); return c; };
+  // 当てはまった条件の数(0なら、出さない)。OR検索がオフのときは、すべてに当てはまったときだけ、条件の数を返す。
+  function srchHits(K, it, sel, or){
+    const conds = srchConds(sel);
+    if (!conds.length) return 1;
+    let n = 0;
+    conds.forEach(([g, v]) => { const G = K.groups.find(x => x.key === g); if (G.has(it).includes(v)) n++; });
+    if (or) return n;
+    return n === conds.length ? n : 0;
+  }
+  const srchCountWith = (K, sel) => K.pool.reduce((n, it) => n + (srchHits(K, it, sel, srchOr) ? 1 : 0), 0);
+  const srchCopySel = sel => { const o = {}; Object.keys(sel).forEach(g => { o[g] = new Set(sel[g]); }); return o; };
+  const srchSelCount = sel => Object.keys(sel).reduce((n, g) => n + sel[g].size, 0);
+  // 条件のボタン。右の数字は、その条件を足したとき(1つだけ選べる環境は、入れかえたとき)に出るポケモン・家具の数。0になるボタンは押せない。
+  function srchChipHtml(gkey, ja, label, on, n){
     const dis = (!on && n === 0) ? " disabled" : "";
-    return '<button type="button" class="srch-chip' + (on ? " on" : "") + '" data-kind="' + kind + '" data-v="' + esc(ja) + '" aria-pressed="' + (on ? "true" : "false") + '"' + dis + '>' +
+    return '<button type="button" class="srch-chip' + (on ? " on" : "") + '" data-g="' + gkey + '" data-v="' + esc(ja) + '" aria-pressed="' + (on ? "true" : "false") + '"' + dis + '>' +
       esc(label) + (on ? "" : '<span class="srch-n">' + n + '</span>') + '</button>';
   }
   function renderSrchChips(){
-    const coll = getCollator();
-    const skills = SRCH_SKILLS.map(k => ({ ja: k, label: tr(k) })).sort((a, b) => coll.compare(a.label, b.label));
-    srchSkillChipsEl.innerHTML = skills.map(o => {
-      const on = srchSel.skills.has(o.ja), s = srchCopySel(); s.skills.add(o.ja);
-      return srchChipHtml("skill", o.ja, o.label, on, on ? 0 : srchCountWith(s));
+    const K = SRCH_KINDS[srchKind], sel = srchSel[srchKind], coll = getCollator();
+    srchGroupsEl.innerHTML = K.groups.map(G => {
+      const single = G.single && !srchOr;
+      let items = G.values.map(v => ({ ja: v, label: G.label(v) }));
+      if (!G.order) items.sort((a, b) => coll.compare(a.label, b.label));
+      const chips = items.map(o => {
+        const on = sel[G.key].has(o.ja);
+        if (on) return srchChipHtml(G.key, o.ja, o.label, true, 0);
+        const s = srchCopySel(sel);
+        if (single) s[G.key].clear();
+        s[G.key].add(o.ja);
+        return srchChipHtml(G.key, o.ja, o.label, false, srchCountWith(K, s));
+      }).join("");
+      const note = (G.note && (!G.single || !srchOr)) ? '<span class="srch-group-note">' + esc(tr(G.note)) + '</span>' : "";
+      return '<div class="srch-group"><div class="srch-group-head"><span class="srch-group-title">' + esc(tr(G.title)) + '</span>' + note + '</div><div class="srch-chips">' + chips + '</div></div>';
     }).join("");
-    srchEnvChipsEl.innerHTML = SRCH_ENVS.map(e => {
-      const on = srchSel.env === e, s = srchCopySel(); s.env = e;
-      return srchChipHtml("env", e, tr(e), on, on ? 0 : srchCountWith(s));
-    }).join("");
-    const likes = SRCH_LIKES.map(a => ({ ja: a, label: aName(a) })).sort((a, b) => coll.compare(a.label, b.label));
-    srchLikeChipsEl.innerHTML = likes.map(o => {
-      const on = srchSel.likes.has(o.ja), s = srchCopySel(); s.likes.add(o.ja);
-      return srchChipHtml("like", o.ja, o.label, on, on ? 0 : srchCountWith(s));
-    }).join("");
-    const c = srchSelCount();
+    const c = srchSelCount(sel);
     srchSelectedCountEl.textContent = c ? tr('{n}個の条件', { n: c }) : "";
   }
   let srchNamesForCopy = [];
   function renderSrchResults(){
-    const coll = getCollator();
-    const hits = srchPool.filter(p => srchMatch(p, srchSel))
-      .map(p => ({ p, label: pName(p.name) }))
-      .sort((a, b) => coll.compare(a.label, b.label));
+    const K = SRCH_KINDS[srchKind], sel = srchSel[srchKind], coll = getCollator(), nSel = srchSelCount(sel);
+    const hits = [];
+    K.pool.forEach(it => { const n = srchHits(K, it, sel, srchOr); if (n) hits.push({ it, n, label: K.name(it) }); });
+    hits.sort((a, b) => (srchOr && nSel ? b.n - a.n : 0) || coll.compare(a.label, b.label));
     srchNamesForCopy = hits.map(h => h.label);
     srchCopyWrap.hidden = hits.length === 0;
+    const isP = srchKind === "pokemon";
     if (!hits.length) {
-      srchResultBodyEl.innerHTML = '<div class="empty-state">' + esc(tr('当てはまるポケモンはいません。条件を減らしてみてください。')) + '</div>';
+      srchResultBodyEl.innerHTML = '<div class="empty-state">' + esc(tr(isP ? '当てはまるポケモンはいません。条件を減らしてみてください。' : '当てはまる家具はありません。条件を減らしてみてください。')) + '</div>';
       return;
     }
-    const lead = srchSelCount() ? tr('{n}匹が当てはまります', { n: hits.length }) : tr('すべてのポケモン（{n}匹）', { n: hits.length });
+    const lead = nSel
+      ? tr(isP ? '{n}匹が当てはまります' : '{n}個が当てはまります', { n: hits.length })
+      : tr(isP ? 'すべてのポケモン（{n}匹）' : 'すべての家具（{n}個）', { n: hits.length });
     const tag = (txt, hit) => '<span' + (hit ? ' class="hit"' : '') + '>' + esc(txt) + '</span>';
+    const none = '<span class="none">—</span>';
+    const row = (title, tags) => '<span class="srch-label">' + esc(tr(title)) + '</span><span class="srch-tags">' + (tags || none) + '</span>';
     let html = '<div class="result-lead-row"><p class="result-lead">' + esc(lead) + '</p></div><div class="srch-list">';
-    hits.forEach(({ p, label }) => {
-      const sk = (p.skills || []).length
-        ? p.skills.map(k => tag(tr(k), srchSel.skills.has(k))).join("")
-        : '<span class="none">—</span>';
+    hits.forEach(({ it, n, label }) => {
+      let rows;
+      if (isP) {
+        rows = row('得意なこと', (it.skills || []).map(k => tag(tr(k), sel.skills.has(k))).join("")) +
+          row('好きな環境', it.env ? tag(tr(it.env), sel.env.has(it.env)) : "") +
+          row('好物', (it.likes || []).map(a => tag(aName(a), sel.likes.has(a))).join(""));
+      } else {
+        // 環境は、名前のあとに数値を出す(例：あかるい 20。数値がない分類〔潤い・庇など〕は、名前だけ)
+        rows = row('環境', it.srchEnvs.map(x => tag(tr(x.env) + (x.vals.length ? " " + x.vals.join("/") : ""), sel.env.has(x.env))).join("")) +
+          row('属性', (it.attrs || []).map(a => tag(aName(a), sel.attrs.has(a))).join(""));
+      }
+      const badge = (srchOr && nSel) ? '<span class="srch-hitn">' + esc(tr('{n}個一致', { n })) + '</span>' : "";
       html += '<div class="srch-item"><div class="avatar">' + esc(firstChar(label)) + '</div><div class="srch-body">' +
-        '<div class="srch-name">' + esc(label) + '</div>' +
-        '<div class="srch-rows">' +
-          '<span class="srch-label">' + esc(tr('得意なこと')) + '</span><span class="srch-tags">' + sk + '</span>' +
-          '<span class="srch-label">' + esc(tr('好きな環境')) + '</span><span class="srch-tags">' + (p.env ? tag(tr(p.env), srchSel.env === p.env) : '<span class="none">—</span>') + '</span>' +
-          '<span class="srch-label">' + esc(tr('好物')) + '</span><span class="srch-tags">' + (p.likes || []).map(a => tag(aName(a), srchSel.likes.has(a))).join("") + '</span>' +
-        '</div></div></div>';
+        '<div class="srch-name">' + esc(label) + badge + '</div><div class="srch-rows">' + rows + '</div></div></div>';
     });
     html += '</div>';
     srchResultBodyEl.innerHTML = html;
   }
-  function renderSearch(){ renderSrchChips(); renderSrchResults(); }
-  [srchSkillChipsEl, srchEnvChipsEl, srchLikeChipsEl].forEach(el => el.addEventListener("click", (e) => {
+  // 切りかえ・OR検索の見た目と、コピーの文字(ポケモン名／家具名)を、いまの状態に合わせる
+  function renderSrchControls(){
+    srchTabs.forEach(b => { const on = b.dataset.kind === srchKind; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    srchModeBtns.forEach(b => { const on = (b.dataset.or === "1") === srchOr; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); });
+    srchModeDesc.textContent = tr(srchOr ? "選んだ条件のどれか1つにでも当てはまるものを表示します" : "選んだ条件のすべてに当てはまるものを表示します");
+    const lab = SRCH_KINDS[srchKind].copyLabel;
+    srchCopyLabel.dataset.i18n = lab;
+    if (!srchCopyLabel.classList.contains("flash")) srchCopyLabel.textContent = tr(lab);
+    srchCopyBtn.dataset.i18nAria = lab; srchCopyBtn.dataset.i18nTitle = lab;
+    srchCopyBtn.setAttribute("aria-label", tr(lab)); srchCopyBtn.title = tr(lab);
+  }
+  function renderSearch(){ renderSrchControls(); renderSrchChips(); renderSrchResults(); }
+  srchGroupsEl.addEventListener("click", (e) => {
     const b = e.target.closest(".srch-chip");
     if (!b || b.disabled) return;
-    const v = b.dataset.v;
-    if (b.dataset.kind === "skill") { if (srchSel.skills.has(v)) srchSel.skills.delete(v); else srchSel.skills.add(v); }
-    else if (b.dataset.kind === "env") { srchSel.env = (srchSel.env === v) ? null : v; }
-    else if (b.dataset.kind === "like") { if (srchSel.likes.has(v)) srchSel.likes.delete(v); else srchSel.likes.add(v); }
+    const K = SRCH_KINDS[srchKind], G = K.groups.find(x => x.key === b.dataset.g), set = srchSel[srchKind][G.key], v = b.dataset.v;
+    if (set.has(v)) set.delete(v);
+    else { if (G.single && !srchOr) set.clear(); set.add(v); }
+    renderSearch();
+  });
+  srchTabs.forEach(b => b.addEventListener("click", () => {
+    if (srchKind === b.dataset.kind) return;
+    srchKind = b.dataset.kind;
+    renderSearch();
+  }));
+  // AND検索・OR検索のボタン(タップで切りかえ)
+  srchModeBtns.forEach(b => b.addEventListener("click", () => {
+    const or = b.dataset.or === "1";
+    if (or === srchOr) return;
+    srchOr = or;
+    // OR検索をオフにしたとき、1つだけ選べるまとまり(ポケモンの好きな環境)で、2つ以上選んでいたら、最後に選んだ1つだけを残す
+    if (!srchOr) Object.keys(SRCH_KINDS).forEach(k => SRCH_KINDS[k].groups.forEach(G => {
+      const set = srchSel[k][G.key];
+      if (G.single && set.size > 1) { const last = Array.from(set).pop(); set.clear(); set.add(last); }
+    }));
     renderSearch();
   }));
   document.getElementById("srchResetBtn").addEventListener("click", () => {
-    srchSel.skills.clear(); srchSel.env = null; srchSel.likes.clear();
+    Object.keys(srchSel[srchKind]).forEach(g => srchSel[srchKind][g].clear());
     renderSearch();
   });
   srchCopyBtn.addEventListener("click", () => copyNamesWithFeedback(srchCopyBtn, srchNamesForCopy));

@@ -1235,10 +1235,10 @@
   <div class="header-menu-wrap">
     <button type="button" class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="メニュー" data-i18n-aria="メニュー">⋮</button>
     <div class="menu-dropdown" id="menuDropdown" hidden>
-      <button type="button" class="menu-item" id="switchToFurnitureMenuItem" data-i18n="家具からポケモン診断に切り替え">家具からポケモン診断に切り替え</button>
-      <button type="button" class="menu-item" id="switchToFacilityMenuItem" data-i18n="施設診断に切り替え" hidden>施設診断に切り替え</button>
-      <button type="button" class="menu-item" id="switchToKariMenuItem" data-i18n="仮住まいシミュレータに切り替え">仮住まいシミュレータに切り替え</button>
-      <button type="button" class="menu-item" id="switchToSearchMenuItem" data-i18n="ぽこあデータ検索に切り替え">ぽこあデータ検索に切り替え</button>
+      <button type="button" class="menu-item" id="switchToFurnitureMenuItem" data-i18n="家具からポケモン診断">家具からポケモン診断</button>
+      <button type="button" class="menu-item" id="switchToFacilityMenuItem" data-i18n="施設診断" hidden>施設診断</button>
+      <button type="button" class="menu-item" id="switchToKariMenuItem" data-i18n="仮住まいシミュレータ">仮住まいシミュレータ</button>
+      <button type="button" class="menu-item" id="switchToSearchMenuItem" data-i18n="ぽこあデータ検索">ぽこあデータ検索</button>
       <!-- ぽこあレシピチェッカー(同じ場所の recipe.html。2026年12月12日に追加)。日本語と英語にだけ対応しているので、日本語・英語のときだけ出す(applyStaticText の recipeMenuItem) -->
       <a class="menu-item" id="recipeMenuItem" href="recipe.html" data-i18n="ぽこあレシピチェッカー">ぽこあレシピチェッカー</a>
       <button type="button" class="menu-item" id="aboutMenuItem" data-i18n="このツールについて">このツールについて</button>
@@ -1584,10 +1584,10 @@
         <img src="画像保管庫/banner-bright.png" alt="">
       </picture>
       <div class="scrim" aria-hidden="true"></div>
-      <h1><span data-i18n="得意なこと・環境・好物から">得意なこと・環境・好物から</span><br><span data-i18n="ポケモンを">ポケモンを</span><br><span data-i18n="検索します">検索します</span></h1>
+      <h1><span data-i18n="得意なこと・環境・好きなものから">得意なこと・環境・好きなものから</span><br><span data-i18n="ポケモンを">ポケモンを</span><br><span data-i18n="検索します">検索します</span></h1>
     </div>
-    <p data-i18n="得意なこと・好きな環境・好物を選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。">得意なこと・好きな環境・好物を選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。</p>
-    <p data-i18n="「家具」に切りかえると、環境と属性で家具をさがせます。">「家具」に切りかえると、環境と属性で家具をさがせます。</p>
+    <p data-i18n="得意なこと・好きな環境・好きなものを選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。">得意なこと・好きな環境・好きなものを選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。</p>
+    <p data-i18n="「家具」に切りかえると、環境と好きなもので家具をさがせます。">「家具」に切りかえると、環境と好きなもので家具をさがせます。</p>
   </div>
 
   <section>
@@ -3873,6 +3873,8 @@
   // ・AND検索・OR検索は、① のボタンをタップして切りかえる(はじめはチェックボックスだったが、同じ日に、私〔ほぐす〕の指示でボタンに変更)。
   // ・OR検索をオンにすると、選んだ条件の、どれか1つにでも当てはまるものを出す。当てはまった数が多い順に並べて、名前の右に、その数を出す。
   // 選んだ条件・切りかえ・OR検索は、ブラウザに保存しない(開き直すと、何も選んでいない状態に戻る)。
+  // 画面の表記(2026年12月17日、私〔ほぐす〕の指示)：ポケモンの「好物」、家具の「属性」は、検証者のあいだでの呼び方なので、
+  // データ検索の画面では、どちらも、ゲームの図鑑と同じ「好きなもの」と出す(プログラムの中の名前〔likes・attrs〕は、そのまま)。
   // 判定は、ほかのツールと同じく、日本語の名前で行う。画面に出すときだけ、tr()・pName()・fName()・aName() で翻訳する
   // (得意なことの名前と、環境の名前は、lang.js の "ui" に入っているので tr() を使う)。
   const srchGroupsEl = document.getElementById("srchGroups");
@@ -3908,7 +3910,7 @@
       groups: [
         { key: "skills", title: "得意なこと", label: k => tr(k), has: p => p.skills || [] },
         { key: "env", title: "好きな環境", label: e => tr(e), has: p => p.env ? [p.env] : [], order: ENV_ORDER, single: true, note: "※ 好きな環境は、1つだけ選べます" },
-        { key: "likes", title: "好物", label: a => aName(a), has: p => p.likes || [] }
+        { key: "likes", title: "好きなもの", label: a => aName(a), has: p => p.likes || [] }
       ]
     },
     furniture: {
@@ -3917,7 +3919,7 @@
       copyLabel: "家具名をコピー",
       groups: [
         { key: "env", title: "環境", label: e => tr(e), has: f => f.srchEnvs.map(x => x.env), order: ENV_ORDER, note: "※ 環境を変える家具は、数値に関係なく当てはまります" },
-        { key: "attrs", title: "属性", label: a => aName(a), has: f => f.attrs || [] }
+        { key: "attrs", title: "好きなもの", label: a => aName(a), has: f => f.attrs || [] }
       ]
     }
   };
@@ -3997,11 +3999,11 @@
       if (isP) {
         rows = row('得意なこと', (it.skills || []).map(k => tag(tr(k), sel.skills.has(k))).join("")) +
           row('好きな環境', it.env ? tag(tr(it.env), sel.env.has(it.env)) : "") +
-          row('好物', (it.likes || []).map(a => tag(aName(a), sel.likes.has(a))).join(""));
+          row('好きなもの', (it.likes || []).map(a => tag(aName(a), sel.likes.has(a))).join(""));
       } else {
         // 環境は、名前のあとに数値を出す(例：あかるい 20。数値がない分類〔潤い・庇など〕は、名前だけ)
         rows = row('環境', it.srchEnvs.map(x => tag(tr(x.env) + (x.vals.length ? " " + x.vals.join("/") : ""), sel.env.has(x.env))).join("")) +
-          row('属性', (it.attrs || []).map(a => tag(aName(a), sel.attrs.has(a))).join(""));
+          row('好きなもの', (it.attrs || []).map(a => tag(aName(a), sel.attrs.has(a))).join(""));
       }
       const badge = (srchOr && nSel) ? '<span class="srch-hitn">' + esc(tr('{n}個一致', { n })) + '</span>' : "";
       html += '<div class="srch-item"><div class="avatar">' + esc(firstChar(label)) + '</div><div class="srch-body">' +
@@ -4056,7 +4058,7 @@
   // ===== ツールの切り替え(⋮メニューのいちばん上。「施設診断」「家具からポケモン診断」「仮住まいシミュレータ」) =====
   // ⋮メニューには、いま開いていない3つのツールへの切り替えを出す(ぽこあデータ検索は、2026年12月17日に追加)。
   const MODE_TITLE = { facility: "ぽこあ施設診断", furniture: "ぽこあ家具診断", kari: "ぽこあ仮住まいシミュレータ", search: "ぽこあデータ検索" };
-  const MODE_SUB = { facility: "えらんだポケモンから、つくるべき施設をおすすめ", furniture: "えらんだ家具から、住みたがるポケモンをおすすめ", kari: "えらんだポケモンから、仮住まいと置く家具をおすすめ", search: "得意なこと・環境・好物から、ポケモンをさがす" };
+  const MODE_SUB = { facility: "えらんだポケモンから、つくるべき施設をおすすめ", furniture: "えらんだ家具から、住みたがるポケモンをおすすめ", kari: "えらんだポケモンから、仮住まいと置く家具をおすすめ", search: "得意なこと・環境・好きなものから、ポケモンをさがす" };
   function setMode(mode){
     currentMode = (mode === "furniture" || mode === "kari" || mode === "search") ? mode : "facility";
     // ぽこあデータ検索は、pokopiaMode に保存しない(プライバシーポリシーの「最後に使った診断の種類」は、3つの診断だけのため。

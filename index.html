@@ -202,6 +202,51 @@
     --hero-wash:rgba(18,23,42,.30);
   }
 
+  /* ---------- 「ぽこあデータ検索」の配色(ごく淡いラベンダー×スカイブルー。2026年12月17日に追加) ----------
+     ほかの3つのツールと同じしくみで、ぽこあデータ検索の画面を表示しているあいだだけ、
+     body に "mode-search" というクラスを付けて、色を上書きする。
+     昼間(ライトモード)は、背景(--bg)などを、ごく淡いラベンダーにして、
+     主な色(--primary)を落ち着いたラベンダー、アクセント(--accent)をスカイブルーにする。
+     夜間(ダークモード)は、ほかのツールと同じ黒に近い背景に戻し、主な色・アクセントだけを明るくする。 */
+  body.mode-search{
+    --bg:#F3F0FA;
+    --surface-alt:#EAE5F6;
+    --border:#DCD4EF;
+    --primary:#6A5AAE;
+    --primary-strong:#4E4089;
+    --primary-soft:#E7E2F6;
+    --accent:#3E9CC4;
+    --accent-strong:#2A7BA0;
+    --accent-soft:#D8EEF7;
+    --hero-wash:rgba(243,240,250,.42);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) body.mode-search{
+      --bg:#12172A;
+      --surface-alt:#242C4C;
+      --border:#333C63;
+      --primary:#B7A9F0;
+      --primary-strong:#D2C8F7;
+      --primary-soft:#2C2850;
+      --accent:#7CC8E8;
+      --accent-strong:#A6DBF1;
+      --accent-soft:#1C3442;
+      --hero-wash:rgba(18,23,42,.30);
+    }
+  }
+  :root[data-theme="dark"] body.mode-search{
+    --bg:#12172A;
+    --surface-alt:#242C4C;
+    --border:#333C63;
+    --primary:#B7A9F0;
+    --primary-strong:#D2C8F7;
+    --primary-soft:#2C2850;
+    --accent:#7CC8E8;
+    --accent-strong:#A6DBF1;
+    --accent-soft:#1C3442;
+    --hero-wash:rgba(18,23,42,.30);
+  }
+
   *{box-sizing:border-box;}
   /* html にも --bg を敷いておく。PC の大きい画面だと、本文の高さが画面の高さより
      短くて、body の下に隙間ができることがあるので、その隙間も夜は暗く見えるように。
@@ -1109,6 +1154,52 @@
   table.kari-pick-table th{ text-align:left; font-weight:800; color:var(--primary-strong); border-bottom:1.5px solid var(--border); padding:4px 6px; }
   table.kari-pick-table td{ padding:4px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
   table.kari-pick-table tr:last-child td{ border-bottom:none; }
+  /* ---------- ぽこあデータ検索(2026年12月17日に追加) ---------- */
+  /* ① 条件をえらぶ：「得意なこと」「好きな環境」「好物」の3つのまとまり */
+  .srch-group{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 14px 14px; }
+  .srch-group + .srch-group{ margin-top:10px; }
+  .srch-group-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
+  .srch-group-title{ font-size:13px; font-weight:800; color:var(--primary-strong); }
+  .srch-group-note{ font-size:10.5px; color:var(--text-faint); font-weight:600; }
+  .srch-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  /* 条件のボタン(押すと選ばれて、色が付く)。右の小さい数字は、それを足したときに当てはまるポケモンの数 */
+  .srch-chip{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:6px 11px; border-radius:999px; border:1.5px solid var(--border);
+    background:var(--surface); font-size:12px; font-weight:700; color:var(--text);
+    cursor:pointer; line-height:1.3;
+  }
+  .srch-chip .srch-n{ font-size:10px; font-weight:700; color:var(--text-faint); font-variant-numeric:tabular-nums; }
+  .srch-chip.on{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .srch-chip.on .srch-n{ color:rgba(255,255,255,.85); }
+  /* 押しても0匹になる条件は、うすく出して、押せないようにする */
+  .srch-chip:disabled{ opacity:.38; cursor:default; }
+  /* ② 検索結果 */
+  .srch-list{ display:flex; flex-direction:column; gap:8px; max-height:80vh; overflow-y:auto; }
+  .srch-item{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:10px 12px;
+  }
+  .srch-item .avatar{
+    width:34px; height:34px; border-radius:10px; flex:none;
+    background:linear-gradient(155deg, var(--accent-soft), var(--primary-soft));
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:800; color:var(--primary-strong);
+    font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  .srch-body{ flex:1; min-width:0; }
+  .srch-name{ font-weight:800; font-size:13.5px; }
+  .srch-rows{ display:grid; grid-template-columns:auto 1fr; column-gap:8px; row-gap:4px; margin-top:5px; align-items:start; }
+  .srch-label{ font-size:10px; font-weight:700; color:var(--text-faint); white-space:nowrap; padding-top:2px; }
+  .srch-tags{ display:flex; flex-wrap:wrap; gap:4px; }
+  .srch-tags span{
+    font-size:10px; padding:2px 7px; border-radius:999px; font-weight:700;
+    background:var(--surface-alt); color:var(--text-muted);
+  }
+  /* 選んだ条件に当てはまったところは、色を付けて目立たせる */
+  .srch-tags span.hit{ background:var(--primary); color:#fff; }
+  .srch-tags span.none{ background:none; padding:2px 0; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8975014206367755"
@@ -1129,6 +1220,7 @@
       <button type="button" class="menu-item" id="switchToFurnitureMenuItem" data-i18n="家具からポケモン診断に切り替え">家具からポケモン診断に切り替え</button>
       <button type="button" class="menu-item" id="switchToFacilityMenuItem" data-i18n="施設診断に切り替え" hidden>施設診断に切り替え</button>
       <button type="button" class="menu-item" id="switchToKariMenuItem" data-i18n="仮住まいシミュレータに切り替え">仮住まいシミュレータに切り替え</button>
+      <button type="button" class="menu-item" id="switchToSearchMenuItem" data-i18n="ぽこあデータ検索に切り替え">ぽこあデータ検索に切り替え</button>
       <!-- ぽこあレシピチェッカー(同じ場所の recipe.html。2026年12月12日に追加)。日本語と英語にだけ対応しているので、日本語・英語のときだけ出す(applyStaticText の recipeMenuItem) -->
       <a class="menu-item" id="recipeMenuItem" href="recipe.html" data-i18n="ぽこあレシピチェッカー">ぽこあレシピチェッカー</a>
       <button type="button" class="menu-item" id="aboutMenuItem" data-i18n="このツールについて">このツールについて</button>
@@ -1465,6 +1557,51 @@
   </section>
 </div>
 
+<!-- ぽこあデータ検索(2026年12月17日に追加)。得意なこと・好きな環境・好物で、ポケモンを絞り込む。 -->
+<div id="searchView" hidden>
+  <div class="hero">
+    <div class="hero-banner">
+      <picture>
+        <source srcset="画像保管庫/banner-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="画像保管庫/banner-bright.png" alt="">
+      </picture>
+      <div class="scrim" aria-hidden="true"></div>
+      <h1><span data-i18n="得意なこと・環境・好物から">得意なこと・環境・好物から</span><br><span data-i18n="ポケモンを">ポケモンを</span><br><span data-i18n="検索します">検索します</span></h1>
+    </div>
+    <p data-i18n="得意なこと・好きな環境・好物を選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。">得意なこと・好きな環境・好物を選ぶと、すべてに当てはまるポケモンを一覧で表示します。何も選ばないときは、すべてのポケモンを表示します。</p>
+  </div>
+
+  <section>
+    <div class="section-head">
+      <h2>① <span data-i18n="条件をえらぶ">条件をえらぶ</span></h2>
+      <span class="count" id="srchSelectedCount"></span>
+    </div>
+    <div class="srch-group">
+      <div class="srch-group-head"><span class="srch-group-title" data-i18n="得意なこと">得意なこと</span></div>
+      <div class="srch-chips" id="srchSkillChips"></div>
+    </div>
+    <div class="srch-group">
+      <div class="srch-group-head"><span class="srch-group-title" data-i18n="好きな環境">好きな環境</span><span class="srch-group-note" data-i18n="※ 好きな環境は、1つだけ選べます">※ 好きな環境は、1つだけ選べます</span></div>
+      <div class="srch-chips" id="srchEnvChips"></div>
+    </div>
+    <div class="srch-group">
+      <div class="srch-group-head"><span class="srch-group-title" data-i18n="好物">好物</span></div>
+      <div class="srch-chips" id="srchLikeChips"></div>
+    </div>
+    <div class="cta-row">
+      <button class="ghost" id="srchResetBtn" data-i18n="えらび直す">えらび直す</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>② <span data-i18n="検索結果">検索結果</span></h2>
+      <span class="dex-copy-wrap fac-names-copy" id="srchCopyWrap" hidden><span class="dex-copy-msg fac-copy-label" aria-live="polite" data-i18n="ポケモン名をコピー">ポケモン名をコピー</span><button type="button" class="dex-copy-btn" id="srchCopyBtn" data-i18n-aria="ポケモン名をコピー" data-i18n-title="ポケモン名をコピー" aria-label="ポケモン名をコピー" title="ポケモン名をコピー"></button></span>
+    </div>
+    <div id="srchResultBody"></div>
+  </section>
+</div>
+
 </main>
 <!-- プライバシーポリシー(privacy.html)へのリンク。AdSense(広告)を使うために必要なので、消さないこと。 -->
 <footer class="site-footer"><a href="privacy.html" data-i18n="プライバシーポリシー">プライバシーポリシー</a></footer>
@@ -1492,7 +1629,7 @@
     facilities: buildMap(HAS_LANG && LANG.facilities)
   };
   let currentLang = "ja";
-  // "facility" = 施設診断、"furniture" = 家具からポケモン診断、"kari" = 仮住まいシミュレータ。⋮メニューの切り替えで変わる。
+  // "facility" = 施設診断、"furniture" = 家具からポケモン診断、"kari" = 仮住まいシミュレータ、"search" = ぽこあデータ検索(2026年12月17日に追加)。⋮メニューの切り替えで変わる。
   let currentMode = "facility";
   const missingSet = new Set();
   function lookup(kind, ja){
@@ -3479,7 +3616,9 @@
   const switchToFurnitureMenuItem = document.getElementById("switchToFurnitureMenuItem");
   const switchToFacilityMenuItem = document.getElementById("switchToFacilityMenuItem");
   const switchToKariMenuItem = document.getElementById("switchToKariMenuItem");
+  const switchToSearchMenuItem = document.getElementById("switchToSearchMenuItem");
   const kariViewEl = document.getElementById("kariView");
+  const searchViewEl = document.getElementById("searchView");
 
   // ===== お知らせ =====
   // 新しいお知らせは、下の NEWS の「いちばん上」に足します(新しい順に並べる)。
@@ -3701,23 +3840,137 @@
     langOverlay.hidden = true;
   }
 
+  // ===== ぽこあデータ検索(2026年12月17日に追加) =====
+  // 「得意なこと」(data.js の skills。Excelの「得意1」「得意2」)・「好きな環境」(env)・「好物」(likes。Excelの「好物1」〜「好物5」)で、
+  // ポケモンを絞り込む。選んだ条件は、すべてに当てはまるポケモンだけを出す(種類の中でも、種類をまたいでも「かつ」)。
+  // 好きな環境は、ポケモン1匹に1つだけなので、1つだけ選べる(別の環境を押すと、入れかわる)。
+  // 住めないポケモン("livable": false)は、ほかのツールと同じく、出さない(selectablePokemons を使う)。
+  // 選んだ条件は、ブラウザに保存しない(開き直すと、何も選んでいない状態に戻る)。
+  // 判定は、ほかのツールと同じく、日本語の名前で行う。画面に出すときだけ、tr()・pName()・aName() で翻訳する
+  // (得意なことの名前と、環境の名前は、lang.js の "ui" に入っているので tr() を使う)。
+  const srchSkillChipsEl = document.getElementById("srchSkillChips");
+  const srchEnvChipsEl = document.getElementById("srchEnvChips");
+  const srchLikeChipsEl = document.getElementById("srchLikeChips");
+  const srchResultBodyEl = document.getElementById("srchResultBody");
+  const srchSelectedCountEl = document.getElementById("srchSelectedCount");
+  const srchCopyWrap = document.getElementById("srchCopyWrap");
+  const srchCopyBtn = document.getElementById("srchCopyBtn");
+  srchCopyBtn.innerHTML = COPY_ICON;
+  const srchPool = selectablePokemons;
+  // 条件のボタンに出す候補(data.js にあるものだけ。数が多い順に並べるため、件数も数えておく)
+  const srchSkillCount = new Map(), srchLikeCount = new Map();
+  srchPool.forEach(p => {
+    (p.skills || []).forEach(k => srchSkillCount.set(k, (srchSkillCount.get(k) || 0) + 1));
+    (p.likes || []).forEach(a => srchLikeCount.set(a, (srchLikeCount.get(a) || 0) + 1));
+  });
+  const SRCH_SKILLS = Array.from(srchSkillCount.keys());
+  const SRCH_ENVS = ENV_ORDER.filter(e => srchPool.some(p => p.env === e));
+  const SRCH_LIKES = Array.from(srchLikeCount.keys());
+  const srchSel = { skills: new Set(), env: null, likes: new Set() };
+  function srchMatch(p, sel){
+    for (const k of sel.skills) if (!(p.skills || []).includes(k)) return false;
+    if (sel.env && p.env !== sel.env) return false;
+    for (const a of sel.likes) if (!(p.likes || []).includes(a)) return false;
+    return true;
+  }
+  const srchCountWith = sel => srchPool.reduce((n, p) => n + (srchMatch(p, sel) ? 1 : 0), 0);
+  const srchCopySel = () => ({ skills: new Set(srchSel.skills), env: srchSel.env, likes: new Set(srchSel.likes) });
+  const srchSelCount = () => srchSel.skills.size + (srchSel.env ? 1 : 0) + srchSel.likes.size;
+  // 条件のボタン。並びは、いまの言語の名前順(環境だけは、ほかのツールと同じ ENV_ORDER の順)。
+  // 右の数字は、その条件を足したとき(環境は、入れかえたとき)に当てはまるポケモンの数。0匹になるボタンは押せない。
+  function srchChipHtml(kind, ja, label, on, n){
+    const dis = (!on && n === 0) ? " disabled" : "";
+    return '<button type="button" class="srch-chip' + (on ? " on" : "") + '" data-kind="' + kind + '" data-v="' + esc(ja) + '" aria-pressed="' + (on ? "true" : "false") + '"' + dis + '>' +
+      esc(label) + (on ? "" : '<span class="srch-n">' + n + '</span>') + '</button>';
+  }
+  function renderSrchChips(){
+    const coll = getCollator();
+    const skills = SRCH_SKILLS.map(k => ({ ja: k, label: tr(k) })).sort((a, b) => coll.compare(a.label, b.label));
+    srchSkillChipsEl.innerHTML = skills.map(o => {
+      const on = srchSel.skills.has(o.ja), s = srchCopySel(); s.skills.add(o.ja);
+      return srchChipHtml("skill", o.ja, o.label, on, on ? 0 : srchCountWith(s));
+    }).join("");
+    srchEnvChipsEl.innerHTML = SRCH_ENVS.map(e => {
+      const on = srchSel.env === e, s = srchCopySel(); s.env = e;
+      return srchChipHtml("env", e, tr(e), on, on ? 0 : srchCountWith(s));
+    }).join("");
+    const likes = SRCH_LIKES.map(a => ({ ja: a, label: aName(a) })).sort((a, b) => coll.compare(a.label, b.label));
+    srchLikeChipsEl.innerHTML = likes.map(o => {
+      const on = srchSel.likes.has(o.ja), s = srchCopySel(); s.likes.add(o.ja);
+      return srchChipHtml("like", o.ja, o.label, on, on ? 0 : srchCountWith(s));
+    }).join("");
+    const c = srchSelCount();
+    srchSelectedCountEl.textContent = c ? tr('{n}個の条件', { n: c }) : "";
+  }
+  let srchNamesForCopy = [];
+  function renderSrchResults(){
+    const coll = getCollator();
+    const hits = srchPool.filter(p => srchMatch(p, srchSel))
+      .map(p => ({ p, label: pName(p.name) }))
+      .sort((a, b) => coll.compare(a.label, b.label));
+    srchNamesForCopy = hits.map(h => h.label);
+    srchCopyWrap.hidden = hits.length === 0;
+    if (!hits.length) {
+      srchResultBodyEl.innerHTML = '<div class="empty-state">' + esc(tr('当てはまるポケモンはいません。条件を減らしてみてください。')) + '</div>';
+      return;
+    }
+    const lead = srchSelCount() ? tr('{n}匹が当てはまります', { n: hits.length }) : tr('すべてのポケモン（{n}匹）', { n: hits.length });
+    const tag = (txt, hit) => '<span' + (hit ? ' class="hit"' : '') + '>' + esc(txt) + '</span>';
+    let html = '<div class="result-lead-row"><p class="result-lead">' + esc(lead) + '</p></div><div class="srch-list">';
+    hits.forEach(({ p, label }) => {
+      const sk = (p.skills || []).length
+        ? p.skills.map(k => tag(tr(k), srchSel.skills.has(k))).join("")
+        : '<span class="none">—</span>';
+      html += '<div class="srch-item"><div class="avatar">' + esc(firstChar(label)) + '</div><div class="srch-body">' +
+        '<div class="srch-name">' + esc(label) + '</div>' +
+        '<div class="srch-rows">' +
+          '<span class="srch-label">' + esc(tr('得意なこと')) + '</span><span class="srch-tags">' + sk + '</span>' +
+          '<span class="srch-label">' + esc(tr('好きな環境')) + '</span><span class="srch-tags">' + (p.env ? tag(tr(p.env), srchSel.env === p.env) : '<span class="none">—</span>') + '</span>' +
+          '<span class="srch-label">' + esc(tr('好物')) + '</span><span class="srch-tags">' + (p.likes || []).map(a => tag(aName(a), srchSel.likes.has(a))).join("") + '</span>' +
+        '</div></div></div>';
+    });
+    html += '</div>';
+    srchResultBodyEl.innerHTML = html;
+  }
+  function renderSearch(){ renderSrchChips(); renderSrchResults(); }
+  [srchSkillChipsEl, srchEnvChipsEl, srchLikeChipsEl].forEach(el => el.addEventListener("click", (e) => {
+    const b = e.target.closest(".srch-chip");
+    if (!b || b.disabled) return;
+    const v = b.dataset.v;
+    if (b.dataset.kind === "skill") { if (srchSel.skills.has(v)) srchSel.skills.delete(v); else srchSel.skills.add(v); }
+    else if (b.dataset.kind === "env") { srchSel.env = (srchSel.env === v) ? null : v; }
+    else if (b.dataset.kind === "like") { if (srchSel.likes.has(v)) srchSel.likes.delete(v); else srchSel.likes.add(v); }
+    renderSearch();
+  }));
+  document.getElementById("srchResetBtn").addEventListener("click", () => {
+    srchSel.skills.clear(); srchSel.env = null; srchSel.likes.clear();
+    renderSearch();
+  });
+  srchCopyBtn.addEventListener("click", () => copyNamesWithFeedback(srchCopyBtn, srchNamesForCopy));
+
   // ===== ツールの切り替え(⋮メニューのいちばん上。「施設診断」「家具からポケモン診断」「仮住まいシミュレータ」) =====
-  // ⋮メニューには、いま開いていない2つのツールへの切り替えを出す。
-  const MODE_TITLE = { facility: "ぽこあ施設診断", furniture: "ぽこあ家具診断", kari: "ぽこあ仮住まいシミュレータ" };
-  const MODE_SUB = { facility: "えらんだポケモンから、つくるべき施設をおすすめ", furniture: "えらんだ家具から、住みたがるポケモンをおすすめ", kari: "えらんだポケモンから、仮住まいと置く家具をおすすめ" };
+  // ⋮メニューには、いま開いていない3つのツールへの切り替えを出す(ぽこあデータ検索は、2026年12月17日に追加)。
+  const MODE_TITLE = { facility: "ぽこあ施設診断", furniture: "ぽこあ家具診断", kari: "ぽこあ仮住まいシミュレータ", search: "ぽこあデータ検索" };
+  const MODE_SUB = { facility: "えらんだポケモンから、つくるべき施設をおすすめ", furniture: "えらんだ家具から、住みたがるポケモンをおすすめ", kari: "えらんだポケモンから、仮住まいと置く家具をおすすめ", search: "得意なこと・環境・好物から、ポケモンをさがす" };
   function setMode(mode){
-    currentMode = (mode === "furniture" || mode === "kari") ? mode : "facility";
-    try { localStorage.setItem("pokopiaMode", currentMode); } catch (e) {}
+    currentMode = (mode === "furniture" || mode === "kari" || mode === "search") ? mode : "facility";
+    // ぽこあデータ検索は、pokopiaMode に保存しない(プライバシーポリシーの「最後に使った診断の種類」は、3つの診断だけのため。
+    // データ検索を開いたまま閉じると、次に開いたときは、その前に使っていた診断が出る)。2026年12月17日
+    if (currentMode !== "search") { try { localStorage.setItem("pokopiaMode", currentMode); } catch (e) {} }
     // 家具からポケモン診断のあいだだけ、body に "mode-furniture" を付けて、配色をイエロー×ダークブルーにする
     document.body.classList.toggle("mode-furniture", currentMode === "furniture");
     // 仮住まいシミュレータのあいだだけ、body に "mode-kari" を付けて、配色をターコイズ×サーモンピンクにする
     document.body.classList.toggle("mode-kari", currentMode === "kari");
+    // ぽこあデータ検索のあいだだけ、body に "mode-search" を付けて、配色をラベンダー×スカイブルーにする
+    document.body.classList.toggle("mode-search", currentMode === "search");
     facilityViewEl.hidden = currentMode !== "facility";
     furnitureViewEl.hidden = currentMode !== "furniture";
     kariViewEl.hidden = currentMode !== "kari";
+    searchViewEl.hidden = currentMode !== "search";
     switchToFurnitureMenuItem.hidden = currentMode === "furniture";
     switchToFacilityMenuItem.hidden = currentMode === "facility";
     switchToKariMenuItem.hidden = currentMode === "kari";
+    switchToSearchMenuItem.hidden = currentMode === "search";
     headerTitleEl.setAttribute("data-i18n", MODE_TITLE[currentMode]);
     headerSubEl.setAttribute("data-i18n", MODE_SUB[currentMode]);
     applyStaticText();
@@ -3735,6 +3988,11 @@
   switchToKariMenuItem.addEventListener("click", () => {
     closeMenu();
     setMode("kari");
+    window.scrollTo(0, 0);
+  });
+  switchToSearchMenuItem.addEventListener("click", () => {
+    closeMenu();
+    setMode("search");
     window.scrollTo(0, 0);
   });
 
@@ -3839,6 +4097,7 @@
     renderFurnResults();
     renderKariSlots();
     renderKariResults();
+    renderSearch();
   }
 
   currentLang = detectLang();
@@ -3850,6 +4109,7 @@
   renderFurnResults();
   renderKariSlots();
   renderKariResults();
+  renderSearch();
   setMode(currentMode);
   updateSampleHint();
   updateFurnSampleHint();

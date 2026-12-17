@@ -405,7 +405,7 @@ const DATA = {
     {"name": "タルップル", "likes": ["自然を感じる", "木製", "食べものそっくり", "花ざかり", "見て楽しむ"], "dislike": null, "size": 2, "env": "あかるい", "types": ["くさ", "ドラゴン"], "livable": true, "taste": "あまい", "toyMax": 1, "decoMax": 2, "skills": ["さいばい", "つぶす"]},
     {"name": "カミッチュ", "likes": ["自然を感じる", "木製", "食べものそっくり", "あつまり", "いれもの"], "dislike": null, "size": 1, "env": "あかるい", "types": ["くさ", "ドラゴン"], "livable": true, "taste": "あまい", "toyMax": 2, "decoMax": 1, "skills": ["さいばい", "リサイクル"]},
     {"name": "カミツオロチ", "likes": ["自然を感じる", "木製", "ほっそり", "あつまり", "いれもの"], "dislike": null, "size": 1, "env": "あかるい", "types": ["くさ", "ドラゴン"], "livable": true, "taste": "あまい", "toyMax": 1, "decoMax": 2, "skills": ["とりひき", "リサイクル"]},
-    {"name": "デリバード", "likes": ["水を感じる", "風を感じる", "キラキラしてる", "食べものそっくり", "みんなで使う"], "dislike": "炎を感じる", "size": 1, "env": "すずしい", "types": ["こおり", "ひこう"], "livable": true, "taste": "すっぱい", "toyMax": 2, "decoMax": 1, "skills": []}
+    {"name": "デリバード", "likes": ["水を感じる", "風を感じる", "キラキラしてる", "食べものそっくり", "みんなで使う"], "dislike": "炎を感じる", "size": 1, "env": "すずしい", "types": ["こおり", "ひこう"], "livable": true, "taste": "すっぱい", "toyMax": 2, "decoMax": 1, "skills": ["しゅうのう"]}
   ],
   "furniture": [
     {"name": "カベしゅうのうボックス", "usage": "かざりつけ", "attrs": ["いれもの", "四角い", "木製"], "size": 1, "recipe": true, "ease": 3},
